@@ -1,6 +1,6 @@
 // Original editorial guides for AI developers and creators.
 // Each guide carries an explicit publication/review date and actionable engineering guidance.
-export const CONTENT_DATE = '2026-11-26'
+export const CONTENT_DATE = '2026-12-02'
 
 export const GUIDES = [
   {
@@ -741,6 +741,132 @@ Most inaccurate RAG prototypes fail at retrieval rather than generation:
 
 ## 3. Minimal Offline Evaluation Before Launch
 Maintain a fixed set of 15–20 realistic questions — including 3 unanswerable questions not present in your corpus. First verify **Recall@5** (did the right chunk get retrieved?), then verify **Groundedness** (does the model refuse cleanly on the 3 unanswerable queries?). Model your expected daily volume with the **RAG Docs** preset in our [AI Token Calculator](/en/calculator).`,
+    },
+  },
+  {
+    slug: 'free-ai-api-landscape-2026-migrations',
+    date: '2026-12-02',
+    zh: {
+      title: '2026 免费 AI API 格局变化与迁移指南：GitHub Models 退役与限额收紧后的稳态替代方案',
+      description: '复盘 2026 下半年免费 AI API 的四大结构性变化（GitHub Models 退役、Cerebras 试用化、Groq 模型切换、OpenRouter 分层限额），给出零停机迁移对照表与实操清单。',
+      content: `2026 年下半年，全球免费 AI API 生态经历了一轮明显的结构洗牌：多个曾经被教程反复引用的“永久免费入口”陆续退役、转为短期试用或收紧每分钟速率。很多旧博客仍在照搬过期端点，导致新项目一上线就撞墙。本文结合官方文档核查结果，梳理当前依然可靠的主力组合与迁移步骤。
+
+## 1. 2026 免费 AI API 四大核心变化复盘
+
+| 平台 | 2026 实际变化 | 当前可用性 | 关键限制与迁移建议 |
+|---|---|---|---|
+| **GitHub Models** | **2026-07-30 全面退役**（Playground、目录、推理 API 与 BYOK 均已下线） | 已停服 | 切勿再用于新项目；官方迁移方向为 Azure AI Foundry（非免费），免费原型请改用 Google AI Studio / Groq / OpenRouter |
+| **Cerebras** | 从长期免费层调整为**验证支付方式后发放 30 天有效的 $5 试用额度** | 仅限短期评估 | 适合做低延迟基准压测，不再适合作为长期 0 成本线上主路由 |
+| **Hugging Face Inference** | 免费用户不再享有月度推理额度 | 仅限付费 / 自托管 | 开源权重测试请转向 Groq、OpenRouter \`:free\` 或本地 Ollama |
+| **Groq Cloud** | 持续提供免绑卡永久免费层，主力模型迭代为 **GPT-OSS (120B/20B)** 与 **Qwen** 系列 | **稳态可用** | 组织级限流约 **30 RPM / 1,000 RPD / 8,000 TPM / 200,000 TPD**，需控制单次提示词长度 |
+| **OpenRouter \`:free\`** | 保留免费模型池但模型列表动态轮换 | **稳态可用** | 未充值账号约 **20 RPM / 50 RPD**；账户充值 ≥ $10 后免费模型日上限提升至 **1,000 RPD** |
+| **Google AI Studio (Gemini)** | 保留免绑卡免费层，限额按**项目（Project）**而非单 Key 统计 | **稳态可用** | 免费层聚焦 Flash / Gemma 系列；EEA/UK/瑞士以外地区输入输出可能用于改进产品，涉密数据勿用免费层 |
+| **Mistral La Plateforme** | 保留 Experiment 免费体验计划 | **稳态可用** | 需手机号验证，且实验计划数据可能用于训练；速率配额以控制台实时显示为准 |
+
+## 2. 如何判断你的旧项目是否踩了“过期免费层”坑？
+在代码仓库全局检索以下特征，10 分钟内即可完成体检：
+1. 搜索 \`models.inference.ai.azure.com\` 或 \`models.github.ai\` —— 若仍存在，说明项目仍依赖已于 2026-07-30 退役的 GitHub Models，必须立即替换端点与模型 ID。
+2. 检查 Cerebras 与一次性试用账号的到期时间 —— 避免 30 天试用期满后线上接口静默报错 \`402 / 429\`。
+3. 核对 Groq 旧模型 ID（如早期 Llama 版本）是否已下架，并切换到控制台当前支持的活跃模型 ID。
+
+## 3. 2026 稳态零成本双栈架构（云端免费 + 本地兜底）
+不要把全部希望押在某一家免费 API 上，推荐采用“三层梯度”路由：
+- **主路由（高并发/结构化任务）**：Google AI Studio（Gemini Flash 免费层）或 Groq（极速推理，严格控制单次请求 < 4,000 Tokens 以防撞 8,000 TPM 墙）。
+- **备路由（多模型比对/容灾）**：OpenRouter \`:free\`（若日常开发超过 50 次/天，一次性充值 $10 即可解锁 1,000 RPD 免费调用池，同时保有余额作为兜底）。
+- **隐私与零限流底座**：使用本地 Ollama 运行 2026 新一代 Apache 2.0 开源权重（如 16GB 内存选 \`gemma4:26b-moe\` / \`gpt-oss:20b\`，24GB 显存选 \`qwen3-coder:30b\` / \`devstral:24b\`）。
+
+你可以直接在 [本地离线模型选型器](/local) 按内存/显存一键复制 Ollama 命令，或用 [AI Token 计算器](/calculator) 重新测算迁移后的 TPM / RPD 安全余量。`,
+    },
+    en: {
+      title: '2026 Free AI API Landscape Changes & Migration Guide: After GitHub Models Retirement',
+      description: 'Verified breakdown of 2026 free AI API shifts—GitHub Models retirement, Cerebras trial changes, Groq model updates, and OpenRouter tier limits—with a resilient migration blueprint.',
+      content: `During 2026, the free AI API ecosystem underwent a structural reset. Several widely blogged "permanent free endpoints" were retired, converted into short evaluation trials, or tightened with stricter token-per-minute ceilings. Relying on outdated tutorials now causes immediate 404 or 429 failures. Here is the verified state of play and a resilient migration checklist.
+
+## 1. Key 2026 Free AI API Shifts at a Glance
+
+| Provider | What Changed in 2026 | Current Viability | Key Constraints & Migration Path |
+|---|---|---|---|
+| **GitHub Models** | **Fully retired on July 30, 2026** (playground, catalog, inference API & BYOK shut down) | Discontinued | Remove all legacy endpoints immediately. GitHub points to Azure AI Foundry (paid); free prototypes should move to Google AI Studio, Groq, or OpenRouter |
+| **Cerebras** | Shifted from recurring free tier to a **$5, 30-day evaluation trial** | Short-term benchmark only | Great for latency evaluation, but no longer suitable as a permanent $0 production backend |
+| **Hugging Face Inference** | Free accounts no longer include monthly inference credits | Paid / self-hosted | Move free open-weight calls to Groq, OpenRouter \`:free\`, or local Ollama |
+| **Groq Cloud** | Active permanent free tier (no card required); lineup refreshed to **GPT-OSS (120B/20B)** & **Qwen** models | **Production prototype ready** | Organization-wide caps around **30 RPM / 1,000 RPD / 8,000 TPM / 200,000 TPD**—keep prompts concise |
+| **OpenRouter \`:free\`** | Active rotating free model pool | **Resilient fallback** | Roughly **20 RPM / 50 RPD** on unfunded accounts; adding ≥ $10 credits raises the free-model cap to **1,000 RPD** |
+| **Google AI Studio (Gemini)** | Active no-card free tier; quotas enforced **per project**, not per API key | **Primary free workhorse** | Focused on Flash / Gemma models; outside EEA/UK/Switzerland, free-tier prompts may be used for product improvement |
+| **Mistral La Plateforme** | Active free Experiment plan | **Viable secondary** | Requires phone verification; submitted data may be used for training; limits managed dynamically in console |
+
+## 2. Ten-Minute Audit for Legacy Projects
+Search your repository and environment files for three common failure modes:
+1. Grep for \`models.inference.ai.azure.com\` or \`models.github.ai\`—any match still depends on the retired GitHub Models service and will fail permanently.
+2. Track expiration dates on 30-day evaluation trials (such as Cerebras) so a prototype does not silently break next month.
+3. Verify model IDs on Groq and OpenRouter against live model lists rather than hardcoding deprecated 2024–2025 slugs.
+
+## 3. A Resilient 2026 Zero-Cost Hybrid Stack
+Never depend on a single free endpoint. Structure your gateway in three tiers:
+- **Primary Cloud Tier**: Google AI Studio (Gemini Flash) or Groq (keep single prompts well under 4,000 tokens to avoid tripping the 8,000 TPM ceiling).
+- **Fallback Cloud Tier**: OpenRouter \`:free\` (funding $10 once unlocks up to 1,000 RPD on free models while giving you a paid safety net when free pools rotate).
+- **Private & Unthrottled Local Base**: Run 2026 Apache 2.0 open weights locally via Ollama—for example \`gemma4:26b-moe\` or \`gpt-oss:20b\` on 16GB machines, or \`qwen3-coder:30b\` / \`devstral:24b\` on 24GB GPUs.
+
+Match models to your hardware in the [Local AI Model Picker](/en/local) and verify your daily TPM/RPD headroom in the [AI Token Calculator](/en/calculator).`,
+    },
+  },
+  {
+    slug: 'mcp-agent-token-budget-prompt-caching',
+    date: '2026-12-02',
+    zh: {
+      title: 'MCP 与 AI Agent 的 Token 预算控制：治理工具 Schema 膨胀与 Prompt Caching 降本实战',
+      description: '为什么接上 4 个 MCP 服务后每轮对话就烧掉上万 Token？拆解 MCP 工具定义膨胀数学、Toolsets 裁剪、多轮上下文压缩与 Prompt Caching 省费架构。',
+      content: `2026 年开发者使用 Claude Code、OpenCode、Cursor 或 Cline 时，最容易忽略的隐形账单黑洞不是回答字数，而是 **MCP（Model Context Protocol）工具 Schema 膨胀**。每挂载一个大型 MCP 服务，其几十个工具的 JSON Schema 和参数说明都会被注入**每一轮**请求的 System Context 中。在免费 API（如 Groq 8,000 TPM）下，这甚至会导致第一句话还没发出去就触发限流。
+
+## 1. 算一笔 MCP 工具膨胀账
+假设你的编程 Agent 同时启用了 4 个常用 MCP 服务：
+
+| 挂载的 MCP 服务 | 暴露工具数 | 估算 Schema 体积 | 20 轮对话累计重复输入 |
+|---|---|---|---|
+| GitHub MCP（全量 Toolsets） | 40+ tools | ~9,500 tokens | ~190,000 tokens |
+| Playwright MCP | 25+ tools | ~5,000 tokens | ~100,000 tokens |
+| Firecrawl / Search MCP | 8–12 tools | ~2,200 tokens | ~44,000 tokens |
+| 内部数据库 / 工单 MCP | 15 tools | ~3,300 tokens | ~66,000 tokens |
+| **合计（不含代码和聊天记录）** | **~90 tools** | **~20,000 tokens/轮** | **~400,000 tokens** |
+
+仅工具说明书本身，20 轮交互就吃掉了 **40 万 Input Tokens**——这还没算读取的源码文件和工具返回的大段 JSON！
+
+## 2. 五项立竿见影的 Agent Token 治理手段
+1. **按项目裁剪 MCP Toolsets**：例如使用官方 GitHub MCP Server 时，务必通过 \`GITHUB_TOOLSETS=repos,issues,pull_requests\` 只开当前任务需要的子集，可立减 60%–75% Schema 体积。
+2. **用 CLI 替代高频低复杂度 MCP**：本地 \`git\`、\`gh\`、\`rg\`、\`duckdb\` 等命令行工具不需要向每轮请求注入长篇 JSON Schema，让 Agent 直接通过受控终端执行反而更省 Token、更快。
+3. **强制工具输出截断与纯净 Markdown 化**：网页抓取和日志查询返回 50 KB 原始 HTML/JSON 会瞬间污染整个会话历史；优先使用 Firecrawl / MarkItDown 等 Markdown 清洗输出，并在工具端加上 \`max_chars\` 或 \`limit\` 参数。
+4. **善用 Prompt Caching（前缀缓存）**：保持 System Prompt 与 MCP 工具列表顺序**完全稳定**（切勿把当前时间戳或随机数放进 System Prompt 头部），这样在支持前缀缓存的 API（如 DeepSeek、Claude、Gemini、OpenAI）上，重复发送的静态前缀可获得 **50%–90%** 的输入费用折扣。
+5. **双模型分工（规划 + 执行）**：架构拆解和复杂排错交给高智力云端模型，大文件阅读、重复样板代码和本地测试循环路由到本地 Ollama（如 \`qwen3-coder:30b\`）或免费 Flash API，直接把单次任务成本压低一个数量级。
+
+## 3. 上线前用计算器校核你的 Agent 预算
+把你的“基础 System + MCP Schema 长度”填入 [AI Token 与免费额度计算器](/calculator) 的系统提示词栏，再设置实际多轮轮数（如 15–30 轮）和重试倍率（1.3x），即可立刻看出是否会撞上免费层的 TPM / TPD 红线，以及切换本地模型后每月能省下多少美元。`,
+    },
+    en: {
+      title: 'MCP & AI Agent Token Budgeting: Controlling Tool-Schema Bloat & Prompt Caching',
+      description: 'Why connecting four MCP servers can silently burn 20,000+ input tokens per turn—plus practical fixes using toolset scoping, CLI delegation, output caps, and prompt caching.',
+      content: `When running modern coding agents like OpenCode, Claude Code, Cursor, or Cline in 2026, the biggest hidden token drain is rarely the model’s reply—it is **MCP (Model Context Protocol) tool-schema bloat**. Every connected MCP server injects its tool names, descriptions, and JSON parameter schemas into the system context on **every single turn**. On tight free tiers (such as Groq’s 8,000 TPM cap), connecting too many MCP servers can trigger a 429 before your agent even reads a source file.
+
+## 1. The Real Math of MCP Tool-Schema Bloat
+Consider an agent session with four popular MCP servers enabled simultaneously:
+
+| Connected MCP Server | Exposed Tools | Est. Schema Overhead | Repeated Input Over 20 Turns |
+|---|---|---|---|
+| GitHub MCP (all toolsets enabled) | 40+ tools | ~9,500 tokens | ~190,000 tokens |
+| Playwright MCP | 25+ tools | ~5,000 tokens | ~100,000 tokens |
+| Firecrawl / Search MCP | 8–12 tools | ~2,200 tokens | ~44,000 tokens |
+| Internal DB / Issue MCP | 15 tools | ~3,300 tokens | ~66,000 tokens |
+| **Total (before any code or replies)** | **~90 tools** | **~20,000 tokens/turn** | **~400,000 tokens** |
+
+Tool definitions alone consume **400K input tokens** across a single 20-turn debugging loop—before counting source files or raw tool outputs.
+
+## 2. Five Concrete Ways to Cut Agent Token Burn by 60–85%
+1. **Scope MCP Toolsets Aggressively**: When running servers like GitHub MCP, set \`GITHUB_TOOLSETS=repos,issues,pull_requests\` instead of loading every administrative endpoint. Keep per-project MCP configs minimal instead of enabling 10 global servers everywhere.
+2. **Prefer Local CLIs for Simple Deterministic Tasks**: Local \`git\`, \`gh\`, \`rg\`, and \`duckdb\` commands add zero persistent schema overhead to every prompt and often execute faster than JSON-RPC round trips.
+3. **Cap & Sanitize Tool Outputs**: Dumping 50 KB of raw HTML or unpaginated JSON logs into chat history poisons every subsequent turn. Convert web pages to clean Markdown (e.g., via Firecrawl or MarkItDown) and enforce strict \`limit\` / truncation ceilings in custom MCP tools.
+4. **Design for Prompt Caching Stability**: Keep your system prompt and MCP tool declaration order **byte-identical** across turns—never inject dynamic timestamps or random request IDs at the start of the system prompt. Stable prefixes unlock **50%–90%** cached-input discounts on providers that support prompt caching.
+5. **Split Planning vs. Execution Across Models**: Reserve frontier paid models for architecture planning, and route repetitive refactors, doc lookups, and test loops to free Flash tiers or local Ollama models like \`qwen3-coder:30b\` and \`devstral:24b\`.
+
+## 3. Model Your Agent Loop Before Hitting Rate Limits
+Enter your combined System Prompt + MCP Schema token count into the [AI Token Calculator](/en/calculator), set realistic multi-turn depth (15–30 turns) and retry overhead (1.3x), and check whether your workflow fits free TPM/TPD caps—or pair it with offline weights from our [Local AI Model Picker](/en/local).`,
     },
   },
 ]

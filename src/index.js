@@ -298,7 +298,8 @@ app.get('/logo.svg', (c) =>
 app.get('/robots.txt', async (c) => {
   const base = siteUrl(c.env)
   const sitemap = base ? `Sitemap: ${base}/sitemap.xml` : ''
-  return c.text(`User-agent: *
+  return c.text(`# Allow standard search engines and AI search / citation crawlers
+User-agent: *
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
@@ -312,6 +313,34 @@ Disallow: /admin
 Disallow: /api/tokens
 Disallow: /api/stats
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+
+# Machine-readable GEO / LLM discovery
+# llms.txt: ${base}/llms.txt
+# llms-full.txt: ${base}/llms-full.txt
+# OpenAPI: ${base}/api/openapi.json
 ${sitemap}
 `)
 })

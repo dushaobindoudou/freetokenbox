@@ -6,10 +6,10 @@ import { layout } from './templates.js'
 import { siteUrl } from './content.js'
 import { lp } from './i18n.js'
 
-export const LOCAL_UPDATED = '2026-11-24'
+export const LOCAL_UPDATED = '2026-12-02'
 
 export const HARDWARE_TIERS = [
-  { id: 'all', gb: 999, zh: '全部配置', en: 'All hardware', hintZh: '显示全部 20 个模型', hintEn: 'Show all 20 models' },
+  { id: 'all', gb: 999, zh: '全部配置', en: 'All hardware', hintZh: '显示全部 26 个模型', hintEn: 'Show all 26 models' },
   { id: '8', gb: 8, zh: '8 GB 内存 / 显存', en: '8 GB RAM / VRAM', hintZh: 'MacBook 8GB · RTX 3060/4060', hintEn: 'Mac 8GB · RTX 3060/4060' },
   { id: '16', gb: 16, zh: '16 GB 内存 / 显存', en: '16 GB RAM / VRAM', hintZh: 'Mac 16GB · RTX 4060 Ti 16G', hintEn: 'Mac 16GB · RTX 4060 Ti 16G' },
   { id: '24', gb: 24, zh: '24 GB 内存 / 显存', en: '24 GB RAM / VRAM', hintZh: 'Mac 24GB · RTX 3090 / 4090', hintEn: 'Mac 24GB · RTX 3090 / 4090' },
@@ -338,6 +338,102 @@ export const LOCAL_MODELS = [
     zh: '面向大内存工作站的本地深度推理天花板，适合科研、代码审计与私有长链思考。',
     en: 'Workstation-grade 70B local reasoning model suited for private code audits and research workflows.',
   },
+  {
+    id: 'gemma4-e4b',
+    name: 'Gemma 4 E4B',
+    provider: 'Google',
+    params: '4.5B',
+    sizeGb: 3.4,
+    minRamGb: 8,
+    context: '128K',
+    license: 'Apache 2.0',
+    tasks: ['chat', 'vision', 'light'],
+    cmd: 'ollama run gemma4:e4b',
+    url: 'https://ollama.com/library/gemma4',
+    topPick: true,
+    zh: '2026 Apache 2.0 商用友好多模态新星，8GB 轻薄本即可流畅跑离线看图、语音与日常问答。',
+    en: 'Permissive Apache 2.0 multimodal model bringing crisp vision, audio, and 128K context to 8GB laptops.',
+  },
+  {
+    id: 'gemma4-26b-moe',
+    name: 'Gemma 4 26B MoE',
+    provider: 'Google',
+    params: '26B MoE',
+    sizeGb: 13.5,
+    minRamGb: 16,
+    context: '128K',
+    license: 'Apache 2.0',
+    tasks: ['chat', 'code', 'vision'],
+    cmd: 'ollama run gemma4:26b-moe',
+    url: 'https://ollama.com/library/gemma4',
+    topPick: true,
+    zh: '稀疏 MoE 架构在 16GB 内存下兼顾极速生成与接近中大模型的编码与视觉理解能力。',
+    en: 'Efficient Apache 2.0 Mixture-of-Experts model delivering strong coding and vision speed inside 16GB RAM/VRAM.',
+  },
+  {
+    id: 'gpt-oss-20b',
+    name: 'gpt-oss 20B',
+    provider: 'OpenAI',
+    params: '20B MoE',
+    sizeGb: 13.0,
+    minRamGb: 16,
+    context: '128K',
+    license: 'Apache 2.0',
+    tasks: ['reason', 'chat', 'code'],
+    cmd: 'ollama run gpt-oss:20b',
+    url: 'https://ollama.com/library/gpt-oss',
+    topPick: true,
+    zh: 'OpenAI Apache 2.0 开源权重，16GB 显存/统一内存即可部署的高性价比本地通用推理主力。',
+    en: 'OpenAI’s Apache 2.0 open-weight reasoning model tuned for efficient private inference on 16GB hardware.',
+  },
+  {
+    id: 'devstral-24b',
+    name: 'Devstral 24B',
+    provider: 'Mistral AI',
+    params: '24B',
+    sizeGb: 14.3,
+    minRamGb: 24,
+    context: '128K',
+    license: 'Apache 2.0',
+    tasks: ['code'],
+    cmd: 'ollama run devstral:24b',
+    url: 'https://ollama.com/library/devstral',
+    topPick: true,
+    zh: '专为 Agentic 软件工程与多文件工具调用微调的 24B 编程模型，24GB 显存直接满血运行。',
+    en: 'Purpose-built 24B coding agent model optimized for SWE-bench tool calling and multi-file edits on 24GB GPUs.',
+  },
+  {
+    id: 'qwen3-coder-30b',
+    name: 'Qwen3-Coder 30B',
+    provider: 'Alibaba Qwen',
+    params: '30B MoE',
+    sizeGb: 18.6,
+    minRamGb: 24,
+    context: '256K',
+    license: 'Apache 2.0',
+    tasks: ['code', 'reason'],
+    cmd: 'ollama run qwen3-coder:30b',
+    url: 'https://ollama.com/library/qwen3-coder',
+    topPick: true,
+    zh: '2026 单卡本地编程标杆：MoE 低激活参数 + 256K 长上下文，适配 OpenCode、Cline 与 Aider 极佳。',
+    en: '2026 flagship single-GPU coding MoE with 256K context—ideal for OpenCode, Cline, Roo Code, and Aider.',
+  },
+  {
+    id: 'gpt-oss-120b',
+    name: 'gpt-oss 120B',
+    provider: 'OpenAI',
+    params: '120B MoE',
+    sizeGb: 65.0,
+    minRamGb: 64,
+    context: '128K',
+    license: 'Apache 2.0',
+    tasks: ['reason', 'chat', 'code'],
+    cmd: 'ollama run gpt-oss:120b',
+    url: 'https://ollama.com/library/gpt-oss',
+    topPick: true,
+    zh: '面向 Mac Studio 64–128GB 或多卡工作站的 Apache 2.0 旗舰开源推理模型，适合企业内网私有部署。',
+    en: 'Flagship Apache 2.0 120B MoE reasoning model for 64–128GB unified-memory workstations and private clusters.',
+  },
 ]
 
 const LOCAL_CSS = `
@@ -579,8 +675,8 @@ export function registerLocalModels(app) {
         ? 'Free Local AI Models by Hardware (8GB–64GB RAM) · FreeTokenBox'
         : '免费本地离线 AI 模型选型（按 8GB–64GB 内存/显存匹配）· FreeTokenBox'
       const description = isEn
-        ? 'Pick your Mac RAM or GPU VRAM (8GB, 16GB, 24GB, 32GB, 64GB+) and copy one Ollama command to run 20 verified open-weight LLMs offline for $0.'
-        : '按你的 Mac 内存或显卡显存（8GB/16GB/24GB/32GB/64GB+）筛选 20 个主流开源大模型，一键复制 Ollama 命令，$0 离线本地运行。'
+        ? 'Pick your Mac RAM or GPU VRAM (8GB, 16GB, 24GB, 32GB, 64GB+) and copy one Ollama command to run 26 verified open-weight LLMs (including Qwen3-Coder, Gemma 4, gpt-oss & Devstral) offline for $0.'
+        : '按你的 Mac 内存或显卡显存（8GB/16GB/24GB/32GB/64GB+）筛选 26 个主流开源大模型（含 Qwen3-Coder、Gemma 4、gpt-oss 与 Devstral），一键复制 Ollama 命令，$0 离线本地运行。'
 
       const jsonLd = [
         {
