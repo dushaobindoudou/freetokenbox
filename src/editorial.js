@@ -1,7 +1,7 @@
 import { html, raw } from 'hono/html'
 import { layout } from './templates.js'
 import { renderMarkdown, siteUrl } from './content.js'
-import { GUIDES, CONTENT_DATE } from './guides.js'
+import { GUIDES, CONTENT_DATE, CHANGELOG_ENTRIES } from './guides.js'
 import { REVIEWS } from './reviews.js'
 import { lp } from './i18n.js'
 
@@ -181,6 +181,25 @@ export function registerEditorial(app) {
         body: html`<article class="article"><h1>${p.title}</h1><p class="meta">${CONTENT_DATE} · FreeTokenBox</p><div class="body">${raw(renderMarkdown(p.content))}</div></article>`,
       })))
     }
+    app.get(lp(lang, '/changelog'), c => c.html(layout({
+      title: lang === 'en' ? 'AI Free-Tier Quota & Pricing Changelog (2026–2027) · FreeTokenBox' : '2026–2027 AI 免费额度与定价变动追踪日志 · FreeTokenBox',
+      description: lang === 'en' ? 'Chronological log of verified AI API free-tier policy changes, promo sunsets, local open-weight updates, and new engineering benchmarks.' : '按时间线持续记录主流 AI API 免费层政策变化、限时窗口到期、开源本地模型新增与工程横评更新。',
+      path: '/changelog',
+      env: c.env,
+      lang,
+      breadcrumbs: [{ name: lang === 'en' ? 'Home' : '首页', url: '/' }, { name: lang === 'en' ? 'Changelog' : '变动日志' }],
+      body: html`<section class="intro">
+        <h1>${lang === 'en' ? '2026–2027 AI Free-Tier & Policy Changelog' : '2026–2027 AI 免费额度与条款变动日志'}</h1>
+        <p class="lede">${lang === 'en' ? `Continuously updated tracking log of verified API quota shifts, billing exclusions, open-weight releases, and new benchmarks (last audited ${CONTENT_DATE}).` : `按日期持续追踪并核验主流 AI API 免费层变动、算力计费范围调整与开源模型更新（最近核查：${CONTENT_DATE}）。`}</p>
+      </section>
+      <section class="guide-cards">
+        ${CHANGELOG_ENTRIES.map(e => html`<article>
+          <span class="g-date">${e.date} · ${e.tag[lang]}</span>
+          <h2><a href="${e[lang].href}">${e[lang].title}</a></h2>
+          <p>${e[lang].summary}</p>
+        </article>`)}
+      </section>`,
+    })))
     app.get(lp(lang, '/guides'), c => c.html(layout({
       title: lang === 'en' ? 'AI Free Quota Guides & Engineering Playbooks · FreeTokenBox' : '免费 AI 资源使用指南与工程实战手册 · FreeTokenBox',
       description: lang === 'en' ? 'Practical engineering guides on free AI API selection, token billing math, Ollama local setup, 429 fallbacks, API key security and zero-cost RAG.' : '系统化的免费 AI API 实战指南：涵盖额度选型、Token 计费数学、本地 Ollama 部署、多平台熔断路由、API Key 安全与零成本 RAG 架构。', path: '/guides', env: c.env, lang,

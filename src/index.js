@@ -350,7 +350,7 @@ app.get('/llms.txt', async (c) => {
     `- [AI Token 与免费额度计算器](${base}/calculator): 估算提示词和多轮用量，按实际额度与单价核对预算`,
     `- [本地免费模型选型](${base}/local): 按 8GB–64GB 内存/显存匹配 ${LOCAL_MODELS.length} 个开源本地离线模型（含 Ollama 一键命令）`,
     `- [使用指南](${base}/guides): ${GUIDES.length} 篇选型、接入、路由降级、安全与限流排查深度指南`,
-    `- [豆包小豆邀请码](${base}${XIAODOU_PATH}): 可复制的公开邀请码、原帖和 4 个社区入口对比`,
+    `- [2026–2027 额度变动日志](${base}/changelog): 按日期追踪主流 AI API 免费层政策变化、窗口到期与横评更新`,
     `- [核查原则](${base}/editorial-policy): 来源、日期与状态说明`,
     `- [关于页面](${base}/about): 项目介绍与开放 API 说明`,
     `- [API 文档](${base}/api/docs): RESTful API 文档（含字段说明）`,
@@ -605,6 +605,7 @@ app.get('/sitemap.xml', async (c) => {
   }
   const corePaths = [
     { path: '/', lastmod: CONTENT_DATE },
+    { path: '/changelog', lastmod: CONTENT_DATE },
     { path: '/calculator', lastmod: CALCULATOR_UPDATED },
     { path: '/local', lastmod: LOCAL_UPDATED },
     { path: '/guides', lastmod: CONTENT_DATE },

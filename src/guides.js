@@ -1,6 +1,79 @@
 // Original editorial guides for AI developers and creators.
 // Each guide carries an explicit publication/review date and actionable engineering guidance.
-export const CONTENT_DATE = '2026-12-02'
+export const CONTENT_DATE = '2026-12-17'
+
+export const CHANGELOG_ENTRIES = [
+  {
+    date: '2026-12-17',
+    tag: { zh: '2027 横评与架构更新', en: '2027 Benchmark & Architecture' },
+    zh: {
+      title: '发布 2027 免费 AI API 实测横评、Prompt Caching 降本 70% 与零成本独立开发技术栈 3 篇新指南',
+      summary: '对照实测 Groq、Google AI Studio、OpenRouter、Cloudflare Workers AI 与 Cerebras 的限流/商用边界，新增 TypeScript 分级路由模板与 2027 年初 Side Project 隐私合规清单。',
+      href: '/guides/free-ai-api-benchmarks-2027',
+    },
+    en: {
+      title: 'Published 3 new 2027 guides: Free API Benchmarks, 70% Prompt Caching Cost Playbook & Zero-Cost Side-Project Stack',
+      summary: 'Updated comparative tables across Groq, Google AI Studio, OpenRouter, Cloudflare Workers AI, and Cerebras with production TypeScript fallback routing and 2027 privacy boundaries.',
+      href: '/en/guides/free-ai-api-benchmarks-2027',
+    },
+  },
+  {
+    date: '2026-12-15',
+    tag: { zh: '条款复核', en: 'Policy Recheck' },
+    zh: {
+      title: '复核免费层隐私边界与免邀请码替代路径',
+      summary: '明确区分需要邀请码的内测消费端活动与开发者可直接调用的无卡免费 API（Google AI Studio / OpenRouter / Cloudflare Workers AI），并将低确定性内测页从主索引隔离。',
+      href: '/guides/choose-free-ai-api',
+    },
+    en: {
+      title: 'Rechecked card-free developer tiers vs. invite-only consumer betas',
+      summary: 'Separated invite-gated consumer betas from repeatable developer APIs (Google AI Studio, OpenRouter, Cloudflare Workers AI) and de-indexed transient invite pages from the main catalog.',
+      href: '/en/guides/choose-free-ai-api',
+    },
+  },
+  {
+    date: '2026-12-03',
+    tag: { zh: '窗口到期追踪', en: 'Promo Sunset' },
+    zh: {
+      title: '追踪第三方中转 1T 里程碑活动结束与回落规则',
+      summary: '100milionseek 5 亿 Token/天限时窗口于 2026-12-03 02:14 UTC 结束并回落至基础 1 亿/天；同步提醒生产任务勿依赖无 SLA 第三方中转，建议优先走官方免费层或本地模型。',
+      href: '/guides/multi-provider-fallback-router',
+    },
+    en: {
+      title: 'Logged 100milionseek 1T milestone sunset & fallback guidance',
+      summary: 'The 500M tokens/day temporary window closed on 2026-12-03 02:14 UTC and reverted to the 100M/day base cap; reinforced guidance to avoid single-point third-party relays in production.',
+      href: '/en/guides/multi-provider-fallback-router',
+    },
+  },
+  {
+    date: '2026-12-02',
+    tag: { zh: '开源模型库', en: 'Open Weights' },
+    zh: {
+      title: '本地免费模型选型器扩充至 2026 年底主流开源权重（8GB–64GB）',
+      summary: '新增 Qwen3-Coder、Devstral、Gemma 3 与 DeepSeek 蒸馏系列显存占用与 Ollama 一键命令，补充 MCP Agent 工具上下文膨胀与 Token 预算指南。',
+      href: '/local',
+    },
+    en: {
+      title: 'Expanded Local AI Hardware Picker with late-2026 open weights (8GB–64GB)',
+      summary: 'Added RAM/VRAM sizing and one-click Ollama commands for Qwen3-Coder, Devstral, Gemma 3, and DeepSeek distilled weights alongside MCP tool-schema budgeting benchmarks.',
+      href: '/en/local',
+    },
+  },
+  {
+    date: '2026-11-26',
+    tag: { zh: '算力计费变动', en: 'Billing Change' },
+    zh: {
+      title: '核实 Modal Starter $30 算力赠额范围调整与 Cerebras 绑卡试用细则',
+      summary: '记录 Modal Starter 月度 $30 赠额自 2026-09-01 起不再涵盖 Shared Endpoints，以及 Cerebras 30 天 $5 试用需验证支付方式的关键前置条件。',
+      href: '/guides/free-ai-api-landscape-2026-migrations',
+    },
+    en: {
+      title: 'Documented Modal Starter $30 credit exclusions & Cerebras trial verification',
+      summary: 'Verified that Modal Starter monthly $30 credits exclude Shared Endpoints since Sept 1, 2026, and documented Cerebras card-verified 30-day $5 trial boundaries.',
+      href: '/en/guides/free-ai-api-landscape-2026-migrations',
+    },
+  },
+]
 
 export const GUIDES = [
   {
@@ -867,6 +940,187 @@ Tool definitions alone consume **400K input tokens** across a single 20-turn deb
 
 ## 3. Model Your Agent Loop Before Hitting Rate Limits
 Enter your combined System Prompt + MCP Schema token count into the [AI Token Calculator](/en/calculator), set realistic multi-turn depth (15–30 turns) and retry overhead (1.3x), and check whether your workflow fits free TPM/TPD caps—or pair it with offline weights from our [Local AI Model Picker](/en/local).`,
+    },
+  },
+  {
+    slug: 'free-ai-api-benchmarks-2027',
+    date: '2026-12-17',
+    category: 'selection',
+    zh: {
+      title: '2027 免费 AI API 实测横评：Groq、Google AI Studio、OpenRouter 与 Workers AI 怎么选',
+      description: '从免绑卡门槛、每分钟限流（RPM/TPM）、延迟特性、免费层数据留存条款与商用边界五个维度，横向对比 2027 年最稳的 5 个开发者免费 AI API。',
+      content: `进入 2027 年，几乎每家大模型平台都挂着“Free Tier”招牌，但真正能放进自动化脚本、个人 Side Project 或团队原型验证的其实屈指可数。本文基于 2026 年 12 月最新公开文档与工程实测维度，把 5 个最常用的开发者免费 API 放在同一张表里对齐。
+
+## 1. 2027 五大开发者免费 AI API 核心参数横评
+
+| 平台 | 计费与重置机制 | 是否需绑卡 | 典型工程强项 | 免费层核心短板与边界 |
+|---|---|---|---|---|
+| **Google AI Studio (Gemini)** | 按模型分档 RPM / RPD / TPM，每日重置 | 无需绑卡即可开通免费层 | 1M 级超长上下文、原生多模态与结构化 JSON 输出 | 免费层提示词与输出可能被用于产品改进，**严禁传隐私/商业机密** |
+| **Groq Cloud** | 按模型分档 RPM / RPD / TPM / TPD，每日重置 | 无需绑卡 | 极低首字延迟（TTFT）与超高输出吞吐，适合实时交互 | 单分钟 TPM 偏紧（常见 6K–15K TPM），长上下文 Agent 极易 429 |
+| **OpenRouter (\`:free\` 模型)** | 免费路由按日请求数限额（充值少量余额可抬高日限） | 基础体验无需绑卡 | 一套 OpenAI 兼容代码切换数十款开源模型，最省集成成本 | 高峰期排队波动明显；部分上游免费提供方会记录提示词 |
+| **Cloudflare Workers AI** | 每日 10,000 Neurons（UTC 00:00 重置） | 需 Cloudflare 账号，免费层免扣费 | 与 Workers / Pages 边缘函数同机房零冷启动，免管 Key | 偏重中小参数模型（Llama / Qwen / BGE Embedding / Whisper） |
+| **Mistral La Plateforme (Experiment)** | 免费实验档，按 RPS / TPM 限流 | 需手机号验证 | 欧洲厂商原生合规叙事、代码与多语种欧洲语言表现稳健 | 实验档默认允许数据用于模型训练，正式业务需切付费档关闭训练 |
+
+## 2. 按真实开发场景直接给选型结论
+- **要做长文档解析 / 多模态原型**：优先 **Google AI Studio**，前提是输入数据必须公开或已脱敏。
+- **要做极速语音对话 / 实时补全**：优先 **Groq Cloud**，并严格把单次上下文压缩在 4,000 tokens 以内避开 TPM 撞墙。
+- **要在一套代码里做多模型兜底与 A/B 测试**：用 **OpenRouter** 作为统一聚合入口，但不要把 \`:free\` 路由当成无 SLA 生产后端。
+- **要做边缘轻量分类、向量化（Embedding）或防滥用拦截**：直接在 **Cloudflare Workers AI** 跑，每日 10,000 Neurons 足够支撑中小流量网站。
+- **涉及客户合同、简历、欧盟 GDPR/DSGVO 数据或内部代码**：**不要用任何默认保留日志的免费云端层**，直接走 [本地开源模型选型器](/local) 用 Ollama 离线跑，或在调用前用零上传工具彻底抹除 PII。
+
+## 3. 接入前必跑的 3 分钟成本核算
+先打开 [AI Token 与免费额度估算器](/calculator)，填入你预期的「单次提示词 + 历史轮数 + 日调用量」，再对照上表的 TPM/RPD 上限检查是否会触发 429。如果日活预估已接近免费层 70% 水位，务必在上线第一天就加上 [多厂商熔断降级路由](/guides/multi-provider-fallback-router)。`,
+    },
+    en: {
+      title: '2027 Free AI API Benchmark: Groq vs. Google AI Studio vs. OpenRouter vs. Workers AI',
+      description: 'Compare card-free eligibility, RPM/TPM bottlenecks, latency profiles, free-tier training policies, and commercial boundaries across the top 5 developer free AI APIs for 2027.',
+      content: `Heading into 2027, almost every AI provider advertises a "Free Tier", yet only a handful remain reliable enough for real prototypes, indie side projects, and automated developer pipelines. Below is a unified engineering comparison audited in December 2026 across the five most practical developer-facing free APIs.
+
+## 1. Side-by-Side Comparison Matrix (Audited Dec 2026)
+
+| Provider | Quota & Reset Model | Card Required? | Engineering Sweet Spot | Key Free-Tier Trade-Off |
+|---|---|---|---|---|
+| **Google AI Studio (Gemini)** | Model-specific RPM / RPD / TPM (daily reset) | No card needed for free tier | Large context windows, native multimodal & JSON mode | Free-tier prompts/outputs may be used to improve Google products—**never send private/regulated data** |
+| **Groq Cloud** | Per-model RPM / RPD / TPM / TPD (daily reset) | No card needed | Ultra-low TTFT and high tokens/sec for interactive UX | Tight per-minute TPM ceilings (often 6K–15K TPM) cause rapid 429s in multi-turn agents |
+| **OpenRouter (\`:free\` routes)** | Daily free request cap (higher cap after small credit top-up) | No card for starter tests | One OpenAI-compatible SDK across dozens of open models | Queue spikes during peak hours; upstream free providers may log prompts |
+| **Cloudflare Workers AI** | 10,000 Neurons/day (resets 00:00 UTC) | Cloudflare account (no spend) | Edge-native binding inside Workers with zero key plumbing | Focused on small/medium open weights (Llama, Qwen, BGE embeddings, Whisper) |
+| **Mistral Experiment Tier** | Rate-limited free experiment tier | Phone verification | Strong European language quality & clean OpenAI-style API | Experiment tier permits training use by default; switch to paid tier for opt-out |
+
+## 2. Fast Decision Tree by Workload
+- **Long-context extraction or multimodal prototypes**: Start with **Google AI Studio** using strictly public or scrubbed inputs.
+- **Real-time voice assistants or instant UI autocomplete**: Choose **Groq Cloud** and cap prompt history under 4,000 tokens to avoid TPM throttling.
+- **Fast model comparisons & fallback experiments**: Route through **OpenRouter**, while treating \`:free\` endpoints as best-effort rather than SLA-backed infrastructure.
+- **Edge classification, embeddings & lightweight moderation**: Run natively inside **Cloudflare Workers AI** under the 10,000 Neurons/day ceiling.
+- **Private contracts, resumes, GDPR/DSGVO data, or proprietary code**: Skip cloud free tiers that log prompts—use our [Local AI Hardware Picker](/en/local) with Ollama, or sanitize sensitive fields locally before every API call.
+
+## 3. Stress-Test Your Budget Before Shipping
+Plug your expected multi-turn context size and daily request volume into the [AI Token & Free Quota Calculator](/en/calculator), then wire a bounded fallback chain using our [Multi-Provider Fallback Router Guide](/en/guides/multi-provider-fallback-router).`,
+    },
+  },
+  {
+    slug: 'prompt-caching-batch-api-cost-2027',
+    date: '2026-12-17',
+    category: 'cost',
+    zh: {
+      title: '2027 大模型 API 降本 70% 实战：Prompt Caching、Batch API 与免费层分级路由',
+      description: '当免费层额度见顶后如何避免账单暴涨？系统拆解 Prompt Caching 稳定前缀写法、异步 Batch API 半价策略与 TypeScript 三级模型路由代码。',
+      content: `很多团队从免费层切到付费 API 的第一个月，账单比预期高出 4–8 倍。核心原因几乎都是同一个：**把所有请求（包括固定系统提示词、离线批处理和简单分类）全打给了最贵的实时旗舰模型**。在 2027 年，用好三板斧就能把真实 API 账单压低 60%–75%。
+
+## 第一板斧：按「字节级稳定前缀」写 Prompt Caching
+主流平台（Anthropic、OpenAI、Google Gemini、DeepSeek）都已支持上下文缓存，命中缓存的输入 Token 单价可降 **50%–90%**。但 80% 的开发者其实没触发缓存，因为他们在 System Prompt 开头插了动态变量：
+- **错误写法**：把 \`当前时间: 2026-12-17 17:48:02\` 或 \`用户 ID\` 写在 System Prompt 第一行——每一次请求哈希都变，缓存命中率 0%。
+- **正确写法**：把不变的「角色规则 + 输出 JSON Schema + 少样本示例 + 参考知识库」全部固定在最前面，把动态时间戳和用户输入严格放到最后一条 \`user\` 消息中。
+
+## 第二板斧：非实时任务全部切 Batch API（直接省 50%）
+SEO 文案校验、历史工单打标、每日数据摘要、离线评测集跑分——这些不需要 3 秒内返回结果的任务，全部打包成 JSONL 扔给各家 **Batch API**（24 小时异步返回，标准半价），且**独立于实时 RPM/TPM 配额池**，完全不会挤占线上用户的并发额度。
+
+## 第三板斧：TypeScript 三级模型路由（免费层 → 轻量付费 → 旗舰兜底）
+
+\`\`\`ts
+type Tier = 'local-or-free' | 'fast-paid' | 'frontier';
+
+export function pickModelTier(task: {
+  isPrivate: boolean;
+  needsComplexReasoning: boolean;
+  estimatedInputTokens: number;
+}): Tier {
+  if (task.isPrivate) return 'local-or-free'; // 隐私数据强制走本地 Ollama，绝不出网
+  if (!task.needsComplexReasoning && task.estimatedInputTokens < 4000) {
+    return 'local-or-free'; // 摘要、分类、格式清洗先走免费层或本地小模型
+  }
+  if (!task.needsComplexReasoning) return 'fast-paid'; // Flash / Mini 级低价主力
+  return 'frontier'; // 仅复杂架构推理与关键代码审查调用旗舰模型
+}
+\`\`\`
+
+## 上线前核算真实月度成本
+建议用 [AI Token 与免费额度估算器](/calculator) 先算出「无缓存基准月耗」，再分别乘以 0.35（缓存命中率 70%+）和 0.5（离线任务切 Batch），就能在上线前拿到精确的 2027 季度 API 预算。`,
+    },
+    en: {
+      title: 'Cutting 2027 AI API Costs by 70%: Prompt Caching, Batch APIs & Tiered Routing',
+      description: 'How to graduate from free tiers without surprise bills: byte-stable Prompt Caching prefixes, 50%-off Batch API queues, and a clean TypeScript 3-tier model router.',
+      content: `When teams outgrow free tiers and switch to paid inference, the first monthly bill is often 4x–8x higher than modeled. Almost every spike comes from the same anti-pattern: sending static system prompts, offline batch jobs, and trivial classification calls to a real-time frontier model. Combining three architectural habits in 2027 routinely cuts spend by 60%–75%.
+
+## 1. Keep Prompt Prefixes Byte-Identical for Prompt Caching
+Anthropic, OpenAI, Google Gemini, and DeepSeek all discount cached input prefixes by **50%–90%**, yet many apps accidentally bust their own cache:
+- **Anti-pattern**: Injecting \`Current timestamp: 2026-12-17T17:48Z\` or a random \`request_id\` at the top of the system prompt—cache hit rate drops to 0%.
+- **Best practice**: Place static instructions, JSON schemas, few-shot examples, and reference docs first; append volatile timestamps and user inputs only in the final \`user\` turn.
+
+## 2. Move Offline Workloads to Batch APIs (Instant 50% Discount)
+Tagging historical tickets, evaluating prompt suites, generating structured metadata, or summarizing nightly logs do not need sub-second latency. Dispatching them via asynchronous **Batch APIs** cuts token price in half and keeps background workloads isolated from your live interactive RPM/TPM limits.
+
+## 3. Enforce a 3-Tier Router in Application Code
+
+\`\`\`ts
+type Tier = 'local-or-free' | 'fast-paid' | 'frontier';
+
+export function pickModelTier(task: {
+  isPrivate: boolean;
+  needsComplexReasoning: boolean;
+  estimatedInputTokens: number;
+}): Tier {
+  if (task.isPrivate) return 'local-or-free'; // Keep private data strictly on local Ollama
+  if (!task.needsComplexReasoning && task.estimatedInputTokens < 4000) {
+    return 'local-or-free'; // Route classification & formatting to free/local weights
+  }
+  if (!task.needsComplexReasoning) return 'fast-paid'; // Flash/Mini workhorse tier
+  return 'frontier'; // Reserve flagship reasoning strictly for hard tasks
+}
+\`\`\`
+
+## Model Your 2027 Monthly Run-Rate
+Start with your uncached baseline in the [AI Token & Free Quota Calculator](/en/calculator), then separate interactive traffic from async batch queues before committing to a paid commitment.`,
+    },
+  },
+  {
+    slug: 'zero-cost-ai-side-project-stack-2027',
+    date: '2026-12-17',
+    category: 'architecture',
+    zh: {
+      title: '2027 独立开发者零成本 AI Side Project 技术栈：免费额度、本地模型与隐私红线',
+      description: '面向圣诞与 2027 开年启动副业项目的独立开发者：如何用 Cloudflare 免费层 + 浏览器端 ONNX/WebGPU + 分级免费 API 跑出零固定月租的上线产品。',
+      content: `每年年底圣诞到元旦，都是全球独立开发者（Indie Hackers）集中启动新项目的黄金窗口。2027 年做 AI 产品最大的变化在于：**你不再需要每月先烧 $100 买服务器和后端 LLM 额度才能验证想法**。把“重推理”和“轻确定性任务”拆开，完全可以做到 **0 固定月租上线**。
+
+## 1. 零月租全栈参考架构（2027 实测可用）
+
+| 架构层 | 零成本主力方案 | 适用上限与注意边界 |
+|---|---|---|
+| **前端与静态托管** | Cloudflare Pages / Workers Static Assets | 全球 CDN + 无限静态带宽，静态 SEO/GEO 速度极快 |
+| **视觉与语音 AI（零 API 账单）** | 浏览器本地 ONNX / WebGPU（抠图、Whisper、Tesseract OCR） | 算力由用户设备承担，**原图/音频零上传**，天然满足欧美 GDPR 卖点 |
+| **轻量云端文本推理** | Google AI Studio / Groq / Cloudflare Workers AI 免费层 | 必须加单 IP 速率限制 + \`max_tokens\` 上限 + 429 优雅降级 |
+| **开发期本地编码与调试** | Ollama 本地跑 Qwen3-Coder / DeepSeek 蒸馏版 | 在 [本地模型选型器](/local) 按 16GB–64GB 内存匹配，断网零限流 |
+
+## 2. 上线第一天必须加的 4 道防盗刷护栏
+1. **绝不在前端暴露 API Key**：任何云端大模型请求必须经由 Serverless 代理（如 Cloudflare Workers）转发。
+2. **输入长度与输出硬封顶**：服务端校验输入字符数并强制写死 \`max_tokens\`，防止恶意超长输入一夜打光日配额。
+3. **区分“本地能做的事”和“必须调大模型的事”**：JSON 修复、正则 PII 脱敏、PDF 压缩/涂黑、图片压缩、二维码生成这类确定性任务永远放纯前端做，既省 100% Token 成本又零延迟。
+4. **首日即补齐 AI 搜索（GEO）入口**：上线同时提供 \`/llms.txt\`、规范 Sitemap 与清晰结构化文档，让 ChatGPT、Perplexity 和 Claude 在回答相关问题时能直接检索并推荐你的站点。
+
+## 3. 从 0 到 1 验证清单
+先用 [AI Token 与免费额度估算器](/calculator) 核算前 1,000 名种子用户的日均 Token 消耗，再按 [429 限流与预算护栏指南](/guides/rate-limits-and-budget) 写好服务端熔断，即可安心把项目推向 Product Hunt、Hacker News 与欧美社区。`,
+    },
+    en: {
+      title: 'The Zero-Cost 2027 AI Side-Project Stack: Free APIs, Browser AI & Privacy Guardrails',
+      description: 'A practical blueprint for indie developers launching holiday & 2027 side projects with $0 fixed monthly bills using Cloudflare edge hosting, browser ONNX/WebGPU, and guarded free APIs.',
+      content: `The late-December holiday break and early January are peak shipping season for indie developers. In 2027, you no longer need a $100/month cloud GPU bill to validate an AI product: splitting deterministic/media workloads into browser-local runtimes while guarding cloud free tiers lets you launch at **$0 fixed monthly cost**.
+
+## 1. Reference $0/Month Architecture for 2027
+
+| Layer | Zero-Cost Stack | Practical Ceiling & Guardrail |
+|---|---|---|
+| **Static Site & Edge API** | Cloudflare Pages / Workers | Fast global CDN, clean SEO/GEO headers, generous free request quota |
+| **Media & Document AI** | Browser-local ONNX / WebGPU (cutouts, Whisper STT, OCR) | Runs on user hardware with **$0 inference bill** and native GDPR zero-upload trust |
+| **Cloud Text Inference** | Google AI Studio / Groq / Cloudflare Workers AI free tiers | Always wrap behind server-side per-IP rate limits and strict \`max_tokens\` caps |
+| **Local Dev & Prototyping** | Ollama open weights via [Local AI Picker](/en/local) | Zero rate limits offline on 16GB–64GB laptops |
+
+## 2. Four Mandatory Day-One Anti-Abuse Guardrails
+1. **Never ship long-lived API keys in browser bundles**: Proxy all cloud LLM calls through a serverless edge function with origin checks and per-IP quotas.
+2. **Hard-cap input characters and \`max_tokens\`**: One abusive loop with 32K input tokens can drain a daily free allowance in minutes.
+3. **Never pay an LLM for deterministic jobs**: Keep PDF compression/redaction, EXIF cleaning, JSON repair, and PII masking 100% client-side—faster, free, and dramatically more private.
+4. **Ship GEO discovery on Day 1**: Publish \`/llms.txt\`, reciprocal \`hreflang\`, and verified documentation so AI search engines (ChatGPT, Perplexity, Claude) can cite your project accurately.
+
+## 3. Pre-Launch Checklist
+Model your first 1,000 users inside the [AI Token & Free Quota Calculator](/en/calculator) and review our [429 Rate Limits & Budget Guardrails Guide](/en/guides/rate-limits-and-budget) before posting to Show HN or Product Hunt.`,
     },
   },
 ]

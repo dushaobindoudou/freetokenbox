@@ -216,3 +216,46 @@ const CATEGORY_LABELS = {
  '3d': ['3D 资产生成', '3D Asset Generation'],
 }
 export function categoryLabel(category, lang = 'zh') { return CATEGORY_LABELS[category]?.[lang === 'en' ? 1 : 0] || category }
+
+const TAG_EN_MAP = {
+  '免费API': 'free-api',
+  '免费额度': 'free-quota',
+  '新用户试用': 'new-user-trial',
+  '一次性试用': 'one-time-trial',
+  '无需绑卡': 'no-card',
+  '需绑卡': 'card-required',
+  '每日重置': 'daily-reset',
+  '每月重置': 'monthly-reset',
+  '有水印': 'watermarked',
+  '无水印': 'no-watermark',
+  '可商用': 'commercial-ok',
+  '商用受限': 'non-commercial',
+  '视频生成': 'video-gen',
+  '图片生成': 'image-gen',
+  '图像编辑': 'image-editing',
+  '语音合成': 'tts',
+  '语音转文字': 'stt',
+  '语音识别': 'asr',
+  '音乐生成': 'music-gen',
+  '3D生成': '3d-gen',
+  '开源模型': 'open-weights',
+  '推理加速': 'fast-inference',
+  '算力赠额': 'compute-credit',
+  '云端GPU': 'cloud-gpu',
+  '内测邀请': 'invite-beta',
+  '邀请码': 'invite-code',
+  '多模态': 'multimodal',
+  '对话模型': 'chat-llm',
+  '代码补全': 'coding',
+  '聚合平台': 'aggregator',
+}
+
+/** Localizes tag labels so English pages never leak raw Chinese #tags (AdSense/SEO hygiene). */
+export function localizeTag(tag, lang = 'zh') {
+  if (!tag) return ''
+  if (lang !== 'en') return tag
+  if (TAG_EN_MAP[tag]) return TAG_EN_MAP[tag]
+  // Skip untranslated CJK tags on English pages
+  if (/[\u4e00-\u9fff]/.test(tag)) return ''
+  return tag
+}

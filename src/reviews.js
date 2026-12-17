@@ -149,6 +149,7 @@ export const REVIEWS = {
     "checked": "2026-12-15",
     "status": "verified",
     "noAds": true,
+    "noIndex": true,
     "source": "https://www.sina.cn/news/detail/5368723595591761.html",
     "access": "web",
     "renewal": "trial",

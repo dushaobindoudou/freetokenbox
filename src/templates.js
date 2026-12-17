@@ -1,6 +1,6 @@
 import { REVIEWS, reviewFor, localizeToken } from './reviews.js'
-import { categoryLabel } from './i18n.js'
-import { GUIDES } from './guides.js'
+import { categoryLabel, localizeTag } from './i18n.js'
+import { GUIDES, CONTENT_DATE, CHANGELOG_ENTRIES } from './guides.js'
 // HTML 模板（使用 hono/html 的 html 模板字符串，${} 自动转义）
 // 设计规范：中立 zinc 色板 + 单一 emerald 强调色，目录式列表布局，中英双语（/en 前缀）
 import { html, raw } from 'hono/html'
@@ -117,7 +117,7 @@ export function layout({ title, description, path, env, body, hero = null, extra
   const canonical = base ? `${base}${lp(lang, cleanPath)}${suffix}` : ''
   const hidden = noindex || params.has('q') || cleanPath.startsWith('/admin') || cleanPath.startsWith('/api/') || cleanPath.startsWith('/tags/')
   const robots = hidden ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
-  const adEligible = allowAds && !hidden && ((cleanPath === '/' && page === 1) || cleanPath === '/local' || cleanPath.startsWith('/token/') || cleanPath.startsWith('/guides/'))
+  const adEligible = allowAds && !hidden && ((cleanPath === '/' && page === 1) || cleanPath === '/local' || cleanPath === '/calculator' || cleanPath === '/changelog' || cleanPath === '/guides' || cleanPath.startsWith('/token/') || cleanPath.startsWith('/guides/'))
   const desc = description || siteDescription(lang)
   return html`<!DOCTYPE html>
 <html lang="${t.htmlLang}">
@@ -317,7 +317,7 @@ function entryRow(t, lang, opts = {}) {
         ${t.provider ? html`<span>${t.provider}</span><span class="sep">·</span>` : ''}
         ${expiryChip}
         ${t.expiry_date ? html`<span class="sep">·</span><span>${s.deadline(formatDate(t.expiry_date))}</span>` : ''}
-        ${(t.tags || []).slice(0, 4).map((tag) => html`<a class="tg" href="${pre}/tags/${tag}">#${tag}</a>`)}
+        ${(t.tags || []).map((tag) => ({ rawTag: tag, label: localizeTag(tag, lang) })).filter((x) => x.label).slice(0, 4).map((x) => html`<a class="tg" href="${pre}/tags/${x.rawTag}">#${x.label}</a>`)}
       </div>
     </div>
     <a class="claim${pick ? ' solid' : ''}" href="${pre}/token/${t.slug}">${lang === 'en' ? 'Details' : '查看条件'}<span class="ic">${raw(ICON.external)}</span></a>
@@ -331,6 +331,10 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
   const showFeatured = featured.length && !searchQuery
   // 书单（联盟返佣位）：仅在启用联盟且非搜索结果时展示
   const books = affiliateActive() && !searchQuery ? bookList(lang) : []
+  // 仅轮播站内真实有收录条目的品牌（避免出现 0 条收录的空占位帧）
+  const activeSlides = MODEL_LOGOS.map((m, idx) => ({ m, idx, count: modelCounts ? (modelCounts[idx] || 0) : 1 }))
+    .filter((sItem) => sItem.count > 0)
+  const slidesToRender = activeSlides.length ? activeSlides : MODEL_LOGOS.slice(0, 4).map((m, idx) => ({ m, idx, count: 0 }))
   // 全宽轮播横幅：渲染在 <main> 容器之外，横贯整个视口宽度
   const hero = html`
     <section class="hero-carousel">
@@ -338,16 +342,16 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
       <div class="carousel-watermark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.4" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="8.8" y="8.8" width="6.4" height="6.4" rx="1.3" fill="currentColor"/></svg></div>
       <div class="carousel-viewport">
         <div class="carousel-track" id="carouselTrack">
-          ${MODEL_LOGOS.map((m, i) => html`
+          ${slidesToRender.map(({ m, idx, count }, i) => html`
             <div class="carousel-slide${i === 0 ? ' active' : ''}" data-i="${i}" style="--slide-color: ${m.color}; --bg: url('${m.image}')">
               <div class="slide-bg"></div>
               <div class="slide-glow"></div>
               <div class="slide-inner">
-                <span class="kicker">${s.carouselKicker}</span>
+                <span class="kicker">${s.carouselKicker} · ${CONTENT_DATE}</span>
                 <div class="slide-logo">${raw(modelLogoSvg(m, 64))}</div>
                 <h2 class="slide-title">${m.name}</h2>
-                <p class="slide-desc">${s.carouselTaglines[i] || ''}</p>
-                ${modelCounts ? html`<p class="slide-stats">${s.slideStats(modelCounts[i] || 0)}</p>` : (stats && i === 0 ? html`<p class="slide-stats">${s.bannerStats(stats)}</p>` : '')}
+                <p class="slide-desc">${s.carouselTaglines[idx] || ''}</p>
+                ${modelCounts ? html`<p class="slide-stats">${s.slideStats(count)}</p>` : (stats && i === 0 ? html`<p class="slide-stats">${s.bannerStats(stats)}</p>` : '')}
               </div>
             </div>
           `)}
@@ -356,7 +360,7 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
         <button class="carousel-arrow next" type="button" aria-label="${lang === 'en' ? 'Next' : '下一个'}" onclick="carouselGo(1)">${raw(ICON.arrowR)}</button>
       </div>
       <div class="carousel-dots">
-        ${MODEL_LOGOS.map((m, i) => html`<button class="dot${i === 0 ? ' active' : ''}" type="button" data-i="${i}" onclick="carouselGoTo(${i})" aria-label="${lang === 'en' ? 'Slide' : '幻灯片'} ${i + 1}"></button>`)}
+        ${slidesToRender.map((item, i) => html`<button class="dot${i === 0 ? ' active' : ''}" type="button" data-i="${i}" onclick="carouselGoTo(${i})" aria-label="${lang === 'en' ? 'Slide' : '幻灯片'} ${i + 1}"></button>`)}
       </div>
     </section>
     <script>${raw(CAROUSEL_JS)}</script>`
@@ -384,6 +388,10 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
         <span class="tool-desc">${lang === 'en' ? 'Practical engineering checklists covering token billing math, multi-provider fallbacks, key security and IDE setup.' : '涵盖 Token 计费数学、多平台熔断路由、API Key 防刷安全、Cursor/Cline 接入与零成本 RAG。'}</span>
         <span class="tool-cta">${lang === 'en' ? 'Browse all guides →' : '阅读全部指南 →'}</span>
       </a>
+    </section>
+    <section class="guide-cards" aria-label="${lang === 'en' ? 'Latest quota & policy changelog' : '最新额度与条款变动日志'}">
+      <h2>${lang === 'en' ? `2026–2027 Live Quota & Policy Tracker (Updated ${CONTENT_DATE})` : `2026–2027 平台额度与政策变动速递（更新于 ${CONTENT_DATE}）`} · <a href="${lp(lang, '/changelog')}">${lang === 'en' ? 'Full changelog →' : '完整日志 →'}</a></h2>
+      ${CHANGELOG_ENTRIES.slice(0, 3).map(e => html`<article><span class="g-date">${e.date} · ${e.tag[lang]}</span><h3><a href="${e[lang].href}">${e[lang].title}</a></h3><p>${e[lang].summary}</p></article>`)}
     </section>` : ''}
     <div class="layout-grid">
       <div class="col-main" id="list">
@@ -416,7 +424,11 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
         ${showFeatured ? html`<section class="widget">
           <h3>${s.sidebarHot}</h3>
           ${featured.slice(0, 5).map((t, i) => sideItem(t, lang, pre, i + 1))}
-        </section>` : ''}
+        </section>
+    <section class="guide-cards" aria-label="${lang === 'en' ? 'Latest quota & policy changelog' : '最新额度与条款变动日志'}">
+      <h2>${lang === 'en' ? `2026–2027 Live Quota & Policy Tracker (Updated ${CONTENT_DATE})` : `2026–2027 平台额度与政策变动速递（更新于 ${CONTENT_DATE}）`} · <a href="${lp(lang, '/changelog')}">${lang === 'en' ? 'Full changelog →' : '完整日志 →'}</a></h2>
+      ${CHANGELOG_ENTRIES.slice(0, 3).map(e => html`<article><span class="g-date">${e.date} · ${e.tag[lang]}</span><h3><a href="${e[lang].href}">${e[lang].title}</a></h3><p>${e[lang].summary}</p></article>`)}
+    </section>` : ''}
         <section class="widget">
           <h3>${s.sidebarLatest}</h3>
           ${latest.slice(0, 8).map((t) => sideItem(t, lang, pre))}
@@ -427,7 +439,11 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
           <div class="w-cats">
             ${categories.map((c) => html`<a href="${pre}/category/${c.name}">${categoryLabel(c.name, lang)}<span class="n">${c.count}</span></a>`)}
           </div>
-        </section>` : ''}
+        </section>
+    <section class="guide-cards" aria-label="${lang === 'en' ? 'Latest quota & policy changelog' : '最新额度与条款变动日志'}">
+      <h2>${lang === 'en' ? `2026–2027 Live Quota & Policy Tracker (Updated ${CONTENT_DATE})` : `2026–2027 平台额度与政策变动速递（更新于 ${CONTENT_DATE}）`} · <a href="${lp(lang, '/changelog')}">${lang === 'en' ? 'Full changelog →' : '完整日志 →'}</a></h2>
+      ${CHANGELOG_ENTRIES.slice(0, 3).map(e => html`<article><span class="g-date">${e.date} · ${e.tag[lang]}</span><h3><a href="${e[lang].href}">${e[lang].title}</a></h3><p>${e[lang].summary}</p></article>`)}
+    </section>` : ''}
         <section class="widget">
           <h3>${lang === 'en' ? 'Oktangle Local Privacy Tools' : 'Oktangle 本地零上传工具箱'}</h3>
           <div class="w-item">
@@ -458,7 +474,7 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
         </section>
       </aside>
     </div>
-    ${!searchQuery && page === 1 ? html`<section class="guide-cards"><h2>${lang === 'en' ? 'Practical Engineering Guides' : '深度实战指南：从选型、计费到高可用接入'}</h2>${GUIDES.slice(0, 6).map(g => html`<article><span class="g-date">${g.date || ''}</span><h3><a href="${lp(lang, `/guides/${g.slug}`)}">${g[lang].title}</a></h3><p>${g[lang].description}</p></article>`)}</section>` : ''}
+    ${!searchQuery && page === 1 ? html`<section class="guide-cards"><h2>${lang === 'en' ? 'Latest 2027 Engineering Guides & Benchmarks' : '最新 2027 实战指南与实测横评'}</h2>${[...GUIDES].reverse().slice(0, 6).map(g => html`<article><span class="g-date">${g.date || ''}</span><h3><a href="${lp(lang, `/guides/${g.slug}`)}">${g[lang].title}</a></h3><p>${g[lang].description}</p></article>`)}</section>` : ''}
     ${books.length ? html`
     <section class="bookshelf">
       <div class="sec">
@@ -478,6 +494,10 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
           </span>
         </a>`)}
       </div>
+    </section>
+    <section class="guide-cards" aria-label="${lang === 'en' ? 'Latest quota & policy changelog' : '最新额度与条款变动日志'}">
+      <h2>${lang === 'en' ? `2026–2027 Live Quota & Policy Tracker (Updated ${CONTENT_DATE})` : `2026–2027 平台额度与政策变动速递（更新于 ${CONTENT_DATE}）`} · <a href="${lp(lang, '/changelog')}">${lang === 'en' ? 'Full changelog →' : '完整日志 →'}</a></h2>
+      ${CHANGELOG_ENTRIES.slice(0, 3).map(e => html`<article><span class="g-date">${e.date} · ${e.tag[lang]}</span><h3><a href="${e[lang].href}">${e[lang].title}</a></h3><p>${e[lang].summary}</p></article>`)}
     </section>` : ''}
   `
   return layout({
@@ -603,7 +623,7 @@ export function tokenPage(token, env, related = [], lang = 'zh') {
     <article class="article">
       <div class="meta">
         ${token.category ? html`<a class="tg" href="${pre}/category/${token.category}">${categoryLabel(token.category, lang)}</a>` : ''}
-        ${(token.tags || []).map((t) => html`<a class="tg" href="${pre}/tags/${t}">#${t}</a>`)}
+        ${(token.tags || []).map((t) => ({ rawTag: t, label: localizeTag(t, lang) })).filter((x) => x.label).map((x) => html`<a class="tg" href="${pre}/tags/${x.rawTag}">#${x.label}</a>`)}
         ${token.provider ? html`<span class="sep">·</span><span>${token.provider}</span>` : ''}
         ${token.expiry_date ? html`<span class="sep">·</span><span>${s.deadline(formatDate(token.expiry_date))}</span>` : ''}
         <span class="sep">·</span><span>${s.collectedAt(formatDate(token.created_at))}</span>
@@ -661,6 +681,10 @@ export function tokenPage(token, env, related = [], lang = 'zh') {
           <a class="claim" href="${pre}/token/${t.slug}">${s.view}</a>
         </article>` })}
       </div>
+    </section>
+    <section class="guide-cards" aria-label="${lang === 'en' ? 'Latest quota & policy changelog' : '最新额度与条款变动日志'}">
+      <h2>${lang === 'en' ? `2026–2027 Live Quota & Policy Tracker (Updated ${CONTENT_DATE})` : `2026–2027 平台额度与政策变动速递（更新于 ${CONTENT_DATE}）`} · <a href="${lp(lang, '/changelog')}">${lang === 'en' ? 'Full changelog →' : '完整日志 →'}</a></h2>
+      ${CHANGELOG_ENTRIES.slice(0, 3).map(e => html`<article><span class="g-date">${e.date} · ${e.tag[lang]}</span><h3><a href="${e[lang].href}">${e[lang].title}</a></h3><p>${e[lang].summary}</p></article>`)}
     </section>` : ''}
 
 
@@ -682,7 +706,7 @@ export function tokenPage(token, env, related = [], lang = 'zh') {
       <meta property="article:published_time" content="${token.created_at}" />
       <meta property="article:modified_time" content="${token.updated_at}" />
       <meta property="article:author" content="FreeTokenBox" />
-      ${token.tags ? html`<meta property="article:tag" content="${token.tags.join(', ')}" />` : ''}
+      ${token.tags ? html`<meta property="article:tag" content="${token.tags.map((t) => localizeTag(t, lang)).filter(Boolean).join(', ')}" />` : ''}
     `,
   })
 }
