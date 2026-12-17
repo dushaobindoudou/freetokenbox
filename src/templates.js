@@ -180,8 +180,8 @@ export function layout({ title, description, path, env, body, hero = null, extra
         <a href="${lp(lang, '/about')}">${t.navAbout}</a>
         <a class="lang-switch" href="${lang === 'zh' ? '/en' + cleanPath + suffix : cleanPath + suffix}" hreflang="${lang === 'zh' ? 'en' : 'zh-CN'}">${t.switchLabel}</a>
       </div>
+      ${!cleanPath.startsWith('/admin') ? navPartnersHtml(lang) : ''}
     </div>
-    ${!cleanPath.startsWith('/admin') ? promoHeaderRibbon(lang) : ''}
   </header>
   ${hero || ''}
   <main>
@@ -516,25 +516,21 @@ function sideItem(t, lang, pre, rank) {
   </div>`
 }
 
-/** 全站吸顶 Header 紧凑推广条（腾讯云国际站 + 腾讯 WorkBuddy） */
-function promoHeaderRibbon(lang = 'zh') {
+/** 顶栏右侧合作伙伴胶囊（腾讯云国际站 + 腾讯 WorkBuddy） */
+function navPartnersHtml(lang = 'zh') {
   const isEn = lang === 'en'
-  return html`<div class="promo-ribbon" role="region" aria-label="${isEn ? 'Featured Partners' : '合作伙伴推荐'}">
-    <div class="promo-ribbon-in">
-      <span class="promo-tag">${isEn ? 'Partners' : '推荐'}</span>
-      <a class="promo-pill" href="https://curl.qcloud.com/qScNGeOC" target="_blank" rel="noopener noreferrer sponsored">
-        <img src="https://oktangle.com/promo/tencent-cloud-intl.jpg" alt="${isEn ? 'Tencent Cloud International' : '腾讯云国际站'}" width="34" height="20" />
-        <span>${isEn ? 'Tencent Cloud Intl' : '腾讯云国际站'}</span>
-        <span class="promo-sub">${isEn ? '· Cloud & AI Deals' : '· 全站云产品大促'}</span>
-        <span class="promo-go">↗</span>
-      </a>
-      <a class="promo-pill" href="https://curl.qcloud.com/kmsgnXbm" target="_blank" rel="noopener noreferrer sponsored">
-        <img src="https://oktangle.com/promo/tencent-workbuddy.jpg" alt="${isEn ? 'Tencent WorkBuddy' : '腾讯 WorkBuddy'}" width="34" height="20" />
-        <span>${isEn ? 'WorkBuddy' : '腾讯 WorkBuddy'}</span>
-        <span class="promo-sub">${isEn ? '· AI Expert Team' : '· AI 专家团自动开工'}</span>
-        <span class="promo-go">↗</span>
-      </a>
-    </div>
+  return html`<div class="nav-partners" role="region" aria-label="${isEn ? 'Partners' : '合作伙伴'}">
+    <span class="promo-tag">${isEn ? 'Partners' : '合作伙伴'}</span>
+    <a class="promo-pill" href="https://curl.qcloud.com/qScNGeOC" target="_blank" rel="noopener noreferrer sponsored" title="${isEn ? 'Tencent Cloud International · Cloud & AI Deals' : '腾讯云国际站 · 全站云产品大促'}">
+      <img src="https://oktangle.com/promo/tencent-cloud-intl.jpg" alt="${isEn ? 'Tencent Cloud International' : '腾讯云国际站'}" width="30" height="18" />
+      <span>${isEn ? 'Tencent Cloud' : '腾讯云国际站'}</span>
+      <span class="promo-go">↗</span>
+    </a>
+    <a class="promo-pill" href="https://curl.qcloud.com/kmsgnXbm" target="_blank" rel="noopener noreferrer sponsored" title="${isEn ? 'Tencent WorkBuddy · AI Expert Team' : '腾讯 WorkBuddy · AI 专家团自动开工'}">
+      <img src="https://oktangle.com/promo/tencent-workbuddy.jpg" alt="${isEn ? 'Tencent WorkBuddy' : '腾讯 WorkBuddy'}" width="30" height="18" />
+      <span>WorkBuddy</span>
+      <span class="promo-go">↗</span>
+    </a>
   </div>`
 }
 
