@@ -134,6 +134,7 @@ export const REVIEWS = {
     "checked": "2026-11-26",
     "status": "verified",
     "noAds": true,
+    "noIndex": true,
     "source": "https://100milionseek.top/",
     "name": "100milionseek：邮箱领 API Key，每天 1 亿 Token（分时段放号）",
     "description": "第三方推理中转，邮箱加人机验证领取 OpenAI 兼容 Key，基础每账号每天 1 亿 Token（00:00 UTC 重置）；1T 里程碑活动至 2026-12-03 提升至 5 亿/天，当前每小时限 200 个免费注册名额。",
@@ -145,19 +146,19 @@ export const REVIEWS = {
     }
   },
   "doubao-xiaodou-invite-beta": {
-    "checked": "2026-11-25",
+    "checked": "2026-12-15",
     "status": "verified",
     "noAds": true,
     "source": "https://www.sina.cn/news/detail/5368723595591761.html",
     "access": "web",
     "renewal": "trial",
-    "name": "豆包小豆邀请码怎么找？社区实时收录入口",
-    "description": "豆包旗下小豆开启邀请制公测，凭码可体验并获赠免费额度。社区入口汇总公开分享的码，是否有效以小豆 App 为准。",
-    "content": "## 免费体验需要什么\n[豆包官方公告](https://www.sina.cn/news/detail/5368723595591761.html)于 2026 年 11 月 24 日公布小豆开启邀请制公测，凭邀请码可开启体验并获赠免费额度。具体额度、有效期和功能范围以 App 内显示为准。\n\n## 怎么找邀请码\n1. 打开[小豆邀请码社区收录页](https://freetokenbox.com/xiaodou-codes)，按发布时间查看较新的公开分享。\n2. 点开对应原帖核对来源，然后在小豆 App 内按提示尝试。社区的“可能可用”来自公开信息和状态推测，实际可能已被他人使用。\n3. 需要下载时，从设备应用商店搜索「小豆 豆包旗下」。在 App 内提交登录信息和邀请码。社区页用于查找公开分享。\n\n## 核查范围\nFreeTokenBox 于 2026 年 11 月 25 日核对了公测公告和社区入口。邀请码页由 FreeTokenBox 提供，公开数据由社区维护，邀请码会被领取，当前可用性以实际验证为准。",
+    "name": "豆包小豆公测邀请机制说明与免邀请码免费替代方案",
+    "description": "豆包旗下小豆开启邀请制公测，凭邀请码体验并获赠免费额度。本文整理官方公测说明、社区公开入口，以及 3 个无需邀请码即可直接使用的免费 AI 替代方案。",
+    "content": "## 免费体验需要什么\n[豆包官方公告](https://www.sina.cn/news/detail/5368723595591761.html)于 2026 年 11 月 24 日公布小豆开启邀请制公测，凭邀请码可开启体验并获赠免费额度。具体额度、有效期和功能范围以 App 内显示为准。\n\n## 怎么找公开分享的邀请码\n1. 打开[小豆邀请码社区收录页](https://freetokenbox.com/xiaodou-codes)，按发布时间查看较新的公开分享。\n2. 点开对应原帖核对来源，然后在小豆 App 内按提示尝试。社区的“可能可用”来自公开信息和状态推测，实际可能已被他人使用。\n3. 需要下载时，从设备应用商店搜索「小豆 豆包旗下」。切勿在任何第三方网站输入手机号或账号密码，仅在官方 App 内提交。\n\n## 抢不到邀请码？3 个免邀请码的免费 AI 替代方案\n如果你只是需要稳定的免费 AI 对话或 API 开发额度，无需苦等邀请码，以下已核查平台可直接注册使用：\n\n| 平台 | 免费方式 | 是否需邀请码 | 适用场景 |\n|---|---|---|---|\n| [Google AI Studio](/token/google-ai-studio-free) | 每日免费 API 与网页对话额度 | 否 | 长上下文对话、代码与多模态原型 |\n| [OpenRouter 免费模型](/token/openrouter-free-models) | 多款 `:free` 开源模型聚合 | 否 | OpenAI 兼容接口多模型对比 |\n| [本地离线开源模型（Ollama）](/local) | 本机硬件免费运行，零调用费 | 否 | 隐私文档、私有代码与断网使用 |\n\n> **隐私提醒**：在任何免费 AI 应用或免费 API 中粘贴含邮箱、手机号、证件号或密钥的文本前，建议先用 [Oktangle AI 本地隐私脱敏器](https://oktangle.com/zh/tools/ai-redactor)（100% 浏览器本地运行）替换成可逆占位符。\n\n## 核查范围\nFreeTokenBox 于 2026 年 12 月 15 日复查公测说明与替代方案入口。社区分享数据由公开项目维护，邀请码会被快速领取，当前可用性以小豆官方 App 实际验证为准。",
     "en": {
-      "name": "Doubao Xiaodou beta invite codes: community tracker",
-      "description": "Find publicly shared invite codes for Doubao’s Xiaodou beta. An accepted invitation includes free in-app credits, with the amount shown in the app.",
-      "content": "## What is free\n[Doubao’s announcement](https://www.sina.cn/news/detail/5368723595591761.html) describes an invite-only public beta that started on November 24, 2026. Accepted invitations include free in-app credits. Check your app for the amount, expiry and available features.\n\n## Where to look\n1. Open the [community invite tracker](https://freetokenbox.com/xiaodou-codes) and check recent posts for publicly shared codes.\n2. Confirm the source post and try the code in the Xiaodou app. Community availability labels are estimates and codes may already have been used.\n3. If needed, search for Xiaodou by Doubao in your device’s app store. Enter account details and invite codes inside the app.\n\n## Evidence\nFreeTokenBox checked the beta announcement and the community tracker on November 25, 2026. FreeTokenBox hosts the tracker using public community data. Code validity is determined by the app."
+      "name": "Doubao Xiaodou beta invite guide & no-invite free AI alternatives",
+      "description": "How Doubao’s invite-only Xiaodou public beta works, where to check publicly shared invite trackers, and 3 verified free AI alternatives that require no invite code.",
+      "content": "## What is free\n[Doubao’s announcement](https://www.sina.cn/news/detail/5368723595591761.html) describes an invite-only public beta that started on November 24, 2026. Accepted invitations include free in-app credits, with exact allowances and expiry shown inside the app.\n\n## Where to check public invite shares\n1. Open the [community invite tracker](/xiaodou-codes) to inspect recent publicly shared posts.\n2. Verify the original source post and test the code only inside the official Xiaodou app—never enter account credentials on third-party pages.\n3. Community availability labels are estimates; shared codes are frequently claimed within minutes.\n\n## 3 verified free AI alternatives (no invite code required)\nIf you do not want to wait for an invite code, these documented free options work immediately:\n\n| Platform | Free Allowance | Invite Needed | Best Fit |\n|---|---|---|---|\n| [Google AI Studio](/en/token/google-ai-studio-free) | Free web & API developer tier | No | Long-context chat, coding & multimodal tests |\n| [OpenRouter Free Models](/en/token/openrouter-free-models) | Curated `:free` open-weight endpoints | No | OpenAI-compatible multi-model evaluation |\n| [Local Offline AI (Ollama)](/en/local) | Unlimited local runs on your own GPU/RAM | No | Private documents, codebases & offline use |\n\n> **Privacy tip**: Before pasting emails, API keys, or customer logs into any free-tier AI chat or API, mask them 100% locally with [Oktangle AI PII Redactor](https://oktangle.com/tools/ai-redactor).\n\n## Evidence\nFreeTokenBox reviewed the beta announcement, tracker status, and free alternatives on December 15, 2026. Final invite validity is determined solely by the official Xiaodou app."
     }
   },
   "meshy-free-3d": {

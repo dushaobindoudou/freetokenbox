@@ -181,7 +181,7 @@ const renderToken = async (c, lang) => {
   }
   if (lang === 'en' && !reviewFor(token)) return c.redirect(`/token/${encodeURIComponent(token.slug)}`, 301)
   const rev = reviewFor(token)
-  if (!rev || rev.status === 'changed' || rev.noAds) c.header('X-Robots-Tag', 'noindex, follow')
+  if (!rev || rev.status === 'changed' || rev.noIndex) c.header('X-Robots-Tag', 'noindex, follow')
   // 获取相关推荐：同分类的其他条目
   let related = []
   if (token.category) {
@@ -298,44 +298,33 @@ app.get('/logo.svg', (c) =>
 app.get('/robots.txt', async (c) => {
   const base = siteUrl(c.env)
   const sitemap = base ? `Sitemap: ${base}/sitemap.xml` : ''
-  return c.text(`# Allow standard search engines and AI search / citation crawlers
+  return c.text(`# Allow all standard search engines and AI search / citation crawlers (zero Disallow blocks)
 User-agent: *
 Allow: /
-Allow: /llms.txt
-Allow: /llms-full.txt
-Allow: /ai.json
-Allow: /tokens.md
-Allow: /local.md
-Allow: /local.json
-Allow: /api/docs
-Allow: /api/openapi.json
-Disallow: /admin
-Disallow: /api/tokens
-Disallow: /api/stats
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
 
 User-agent: OAI-SearchBot
 Allow: /
-Disallow: /admin
 
 User-agent: ChatGPT-User
 Allow: /
-Disallow: /admin
 
 User-agent: Claude-SearchBot
 Allow: /
-Disallow: /admin
 
 User-agent: ClaudeBot
 Allow: /
-Disallow: /admin
 
 User-agent: PerplexityBot
 Allow: /
-Disallow: /admin
 
 User-agent: Google-Extended
 Allow: /
-Disallow: /admin
 
 # Machine-readable GEO / LLM discovery
 # llms.txt: ${base}/llms.txt
@@ -608,7 +597,7 @@ app.get('/sitemap.xml', async (c) => {
   const result = await listTokens(c.env, { status:'published', pageSize:1000 })
   const items = result.items.filter(t => {
     const rev = reviewFor(t)
-    return rev && rev.status !== 'changed' && !rev.noAds
+    return rev && rev.status !== 'changed' && !rev.noIndex
   })
   const catCounts = new Map()
   for (const t of items.filter(isCurrent)) {

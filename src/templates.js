@@ -176,6 +176,7 @@ export function layout({ title, description, path, env, body, hero = null, extra
         <a href="${lp(lang, '/calculator')}">${lang === 'en' ? 'Calculator' : 'Token 计算器'}</a>
         <a href="${lp(lang, '/local')}">${lang === 'en' ? 'Local AI' : '本地模型'}</a>
         <a href="${lp(lang, '/guides')}">${lang === 'en' ? 'Guides' : '使用指南'}</a>
+        <a href="${lang === 'en' ? 'https://oktangle.com' : 'https://oktangle.com/zh'}" rel="noopener" target="_blank">${lang === 'en' ? 'Local Tools' : '本地隐私工具'}</a>
         <a href="${lp(lang, '/about')}">${t.navAbout}</a>
         <a class="lang-switch" href="${lang === 'zh' ? '/en' + cleanPath + suffix : cleanPath + suffix}" hreflang="${lang === 'zh' ? 'en' : 'zh-CN'}">${t.switchLabel}</a>
       </div>
@@ -192,12 +193,14 @@ export function layout({ title, description, path, env, body, hero = null, extra
       <a href="/sitemap.xml">Sitemap</a>
       <a href="/rss.xml">RSS</a>
       <a href="/llms.txt">llms.txt</a>
-      <a href="/api/tokens">API</a>
+      <a href="/api/docs">API</a>
       <a href="${lp(lang, '/about')}">${t.navAbout}</a>
       <a href="${lp(lang, '/privacy')}">${lang === 'en' ? 'Privacy' : '隐私'}</a>
       <a href="${lp(lang, '/terms')}">${lang === 'en' ? 'Terms' : '条款'}</a>
       <a href="${lp(lang, '/editorial-policy')}">${lang === 'en' ? 'Editorial policy' : '核查与更正'}</a>
       <a href="${lp(lang, '/contact')}">${lang === 'en' ? 'Contact' : '联系与纠错'}</a>
+      <a href="${lang === 'en' ? 'https://oktangle.com' : 'https://oktangle.com/zh'}" rel="noopener" target="_blank">${lang === 'en' ? 'Oktangle Local Tools' : 'Oktangle 本地工具'}</a>
+      <a href="https://mcp.vyagent.com" rel="noopener" target="_blank">${lang === 'en' ? 'MCP Docs' : 'MCP 中文文档'}</a>
       <span class="right">${t.footerNote}</span>
     </div>
     <p class="trademark-note">${lang === 'en' ? 'Independent editorial resource: FreeTokenBox is not affiliated with, sponsored by, or endorsed by OpenAI, Anthropic, Google, DeepSeek, or any listed provider. All product names, logos, and trademarks are the property of their respective owners and are used solely for identification.' : '独立第三方资料站：FreeTokenBox 与 OpenAI、Anthropic、Google、DeepSeek 及所列任何厂商均无隶属、赞助或官方合作关系；页面中的品牌名称、标识与商标均归各自权利人所有，仅作客观识别与文档说明用途。'}</p>
@@ -425,6 +428,34 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
             ${categories.map((c) => html`<a href="${pre}/category/${c.name}">${categoryLabel(c.name, lang)}<span class="n">${c.count}</span></a>`)}
           </div>
         </section>` : ''}
+        <section class="widget">
+          <h3>${lang === 'en' ? 'Oktangle Local Privacy Tools' : 'Oktangle 本地零上传工具箱'}</h3>
+          <div class="w-item">
+            <div class="w-main">
+              <a class="w-name" href="${lang === 'en' ? 'https://oktangle.com/tools/ai-redactor' : 'https://oktangle.com/zh/tools/ai-redactor'}" rel="noopener" target="_blank">${lang === 'en' ? 'AI PII Redactor (Before Free APIs)' : 'AI 隐私脱敏（免费 API 发送前）'}</a>
+              <p class="w-desc">${lang === 'en' ? 'Mask emails, keys & EU IDs locally in browser' : '本地可逆替换邮箱、密钥与证件号'}</p>
+            </div>
+          </div>
+          <div class="w-item">
+            <div class="w-main">
+              <a class="w-name" href="${lang === 'en' ? 'https://oktangle.com/tools/pdf-studio' : 'https://oktangle.com/zh/tools/pdf-studio'}" rel="noopener" target="_blank">${lang === 'en' ? 'Privacy PDF Studio & Redactor' : '本地 PDF 压缩 / 合并 / 永久涂黑'}</a>
+              <p class="w-desc">${lang === 'en' ? 'Exact KB compress & physical raster redaction' : '零上传精确 KB 压缩与防穿透涂黑'}</p>
+            </div>
+          </div>
+          <div class="w-item">
+            <div class="w-main">
+              <a class="w-name" href="${lang === 'en' ? 'https://oktangle.com/tools/background-remover' : 'https://oktangle.com/zh/tools/background-remover'}" rel="noopener" target="_blank">${lang === 'en' ? 'Local AI Background Remover' : '浏览器本地 AI 抠图去背景'}</a>
+              <p class="w-desc">${lang === 'en' ? 'Unlimited ONNX cutouts, zero watermarks' : '无限次免费、原画质透明 PNG'}</p>
+            </div>
+          </div>
+          <div class="w-item">
+            <div class="w-main">
+              <a class="w-name" href="${lang === 'en' ? 'https://oktangle.com/agents' : 'https://oktangle.com/zh/agents'}" rel="noopener" target="_blank">${lang === 'en' ? 'Free Public Remote MCP Server' : '免鉴权公开 Remote MCP 演练场'}</a>
+              <p class="w-desc">${lang === 'en' ? 'Test tools/list & tools/call at /mcp' : '60 秒直连 /mcp 实测 10 个确定性工具'}</p>
+            </div>
+          </div>
+          <a class="w-more" href="${lang === 'en' ? 'https://oktangle.com' : 'https://oktangle.com/zh'}" rel="noopener" target="_blank">${lang === 'en' ? 'Explore all Oktangle tools' : '打开 Oktangle 全部本地工具'} →</a>
+        </section>
       </aside>
     </div>
     ${!searchQuery && page === 1 ? html`<section class="guide-cards"><h2>${lang === 'en' ? 'Practical Engineering Guides' : '深度实战指南：从选型、计费到高可用接入'}</h2>${GUIDES.slice(0, 6).map(g => html`<article><span class="g-date">${g.date || ''}</span><h3><a href="${lp(lang, `/guides/${g.slug}`)}">${g[lang].title}</a></h3><p>${g[lang].description}</p></article>`)}</section>` : ''}
@@ -476,10 +507,56 @@ function sideItem(t, lang, pre, rank) {
   </div>`
 }
 
+/** 按分类动态生成对应 Oktangle 浏览器本地配套工具卡片 */
+function oktangleCompanionBlock(category, lang = 'zh') {
+  const isEn = lang === 'en'
+  const prefix = isEn ? 'https://oktangle.com' : 'https://oktangle.com/zh'
+  let heading, intro, links
+  if (category === 'image') {
+    heading = isEn ? 'Local Browser Image Companion Tools (Oktangle · Zero Upload)' : '图片处理本地配套工具（Oktangle · 浏览器零上传）'
+    intro = isEn
+      ? 'Need to prepare input photos or optimize AI-generated images without spending cloud credits?'
+      : '生成图片前后需要去背景、精准压缩体积或格式转换？无需消耗云端积分，纯浏览器本地完成：'
+    links = [
+      { href: `${prefix}/tools/background-remover`, label: isEn ? 'AI Background Remover (No Watermark)' : 'AI 本地抠图去背景（无水印）' },
+      { href: `${prefix}/tools/image-compressor`, label: isEn ? 'Bulk Image Compressor (Exact KB / WebP)' : '图片批量精准压缩 / 转 WebP' },
+      { href: `${prefix}/tools/image-converter`, label: isEn ? 'HEIC to JPG & EXIF Privacy Cleaner' : 'HEIC 转 JPG 与 EXIF 隐私抹除' },
+    ]
+  } else if (category === 'audio') {
+    heading = isEn ? 'Local Offline Voice & Subtitle Companion Tools (Oktangle · Zero Upload)' : '语音与字幕本地离线工具（Oktangle · 浏览器零上传）'
+    intro = isEn
+      ? 'Run Whisper speech-to-text and browser TTS locally with zero per-minute fees when cloud audio credits run out:'
+      : '云端语音免费额度用完或涉及私有会议录音？直接在浏览器本地跑 Whisper 离线转文字与朗读：'
+    links = [
+      { href: `${prefix}/speech-to-text-whisper-local`, label: isEn ? 'Local Whisper Speech-to-Text (SRT/VTT)' : '本地 Whisper 语音转文字 / SRT 字幕' },
+      { href: `${prefix}/text-to-speech-local-browser`, label: isEn ? 'Local Text-to-Speech & Offline .WAV' : '本地文本转语音与离线 .WAV 合成' },
+      { href: `${prefix}/tools/markdown-export`, label: isEn ? 'Clean Transcript to Word (.docx)' : '转写稿一键导出 Word (.docx)' },
+    ]
+  } else {
+    heading = isEn ? 'Before Sending Data to Free AI Tiers (Oktangle · 100% Browser-Local)' : '免费 AI API 发送前隐私与后处理配套工具（Oktangle · 本地零上传）'
+    intro = isEn
+      ? 'Free API tiers often log prompts or sample traffic for improvement. Sanitize inputs and clean outputs locally before and after every call:'
+      : '免费 API 层通常可能留存请求日志或抽检数据。发送代码、合同或日志前可用 Oktangle 纯浏览器本地工具完成脱敏与格式整理：'
+    links = [
+      { href: `${prefix}/tools/ai-redactor`, label: isEn ? 'AI PII Redactor (Emails, Keys & EU IDs)' : 'AI 隐私脱敏（本地替换邮箱/密钥/证件号）' },
+      { href: `${prefix}/tools/json-workbench`, label: isEn ? 'JSON Repair & Local JWT Decoder' : 'JSON 自动修复 / 本地 JWT 解码' },
+      { href: `${prefix}/tools/pdf-markdown`, label: isEn ? 'Local PDF & OCR to Markdown' : '本地 PDF / 扫描件 OCR 转 Markdown' },
+      { href: `${prefix}/agents`, label: isEn ? 'Free Remote MCP Server (/mcp)' : '免部署 Remote MCP 演练场' },
+    ]
+  }
+  return html`<aside class="review-note" aria-label="${heading}">
+    <strong>${heading}</strong>
+    <p>${intro}</p>
+    <p>${links.map((l, idx) => html`${idx > 0 ? ' · ' : ''}<a href="${l.href}" rel="noopener" target="_blank">${l.label}</a>`)}</p>
+  </aside>`
+}
+
 // ---------- 列表页（分类/标签/搜索共用） ----------
 export function listPage({ title, description, items, categories, page, totalPages, env, path, badge, breadcrumbs, query, searchQuery, noindex = false, lang = 'zh' }) {
   const s = T(lang)
   const pre = lang === 'en' ? '/en' : ''
+  const catMatch = (path || '').match(/^\/category\/([^/?]+)/)
+  const listCategory = catMatch ? catMatch[1] : 'free-api'
   const body = html`
     <section class="intro">
       <h1>${title}</h1>
@@ -492,6 +569,7 @@ export function listPage({ title, description, items, categories, page, totalPag
       <span class="cur">${page} / ${totalPages}</span>
       ${page < totalPages ? html`<a href="${pre}${path}?page=${page + 1}${searchQuery ? '&q=' + encodeURIComponent(searchQuery) : ''}">${s.next}</a>` : ''}
     </nav>` : ''}
+    ${oktangleCompanionBlock(listCategory, lang)}
   `
   return layout({
     title: title + (page > 1 ? ` · ${s.pageOf(page, totalPages)}` : ''),
@@ -559,6 +637,7 @@ export function tokenPage(token, env, related = [], lang = 'zh') {
         <a class="btn btn-quiet" href="${lp(lang, '/calculator')}">${lang === 'en' ? 'Estimate quota usage' : '测算所需额度'}</a>
         <a class="btn btn-quiet" href="${lp(lang, '/')}">${s.back}</a>
       </div>
+      ${oktangleCompanionBlock(token.category, lang)}
       <nav class="related-guides" aria-label="${lang === 'en' ? 'Recommended engineering guides' : '配套接入与省额指南'}">
         <p><strong>${lang === 'en' ? 'Recommended guides before integration:' : '接入前推荐阅读：'}</strong></p>
         <ul>
@@ -595,7 +674,7 @@ export function tokenPage(token, env, related = [], lang = 'zh') {
     body,
     breadcrumbs: crumbs,
     jsonLd: [jsonLd, breadcrumbJsonLd(crumbs, env, lang)],
-    noindex: !reviewed || reviewed.status === 'changed' || !!reviewed.noAds,
+    noindex: !reviewed || reviewed.status === 'changed' || !!reviewed.noIndex,
     allowAds: !!reviewed && reviewed.status !== 'changed' && !reviewed.noAds,
     translated: !!reviewed,
     ogType: 'article',

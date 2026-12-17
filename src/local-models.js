@@ -854,6 +854,21 @@ export function registerLocalModels(app) {
         </section>
 
         <section class="lm-sec">
+          <h2>${isEn ? 'Pair Local Models With Browser-Local Preprocessing (Oktangle)' : '搭配浏览器本地零上传预处理工具（Oktangle）'}</h2>
+          <p style="margin:0 0 10px;font-size:14px;color:var(--muted);">
+            ${isEn
+              ? 'Keep your entire AI pipeline 100% offline: convert PDFs/scans to Markdown, chunk RAG contexts by tokens, or redact PII locally in your browser before feeding documents into Ollama:'
+              : '打造 100% 离线隐私 AI 流水线：喂给本地 Ollama 前，可直接在浏览器零上传完成 PDF/OCR 转 Markdown、RAG Token 切块与敏感字段脱敏：'}
+          </p>
+          <p style="margin:0;font-size:14px;">
+            <a href="${isEn ? 'https://oktangle.com/tools/pdf-markdown' : 'https://oktangle.com/zh/tools/pdf-markdown'}" rel="noopener" target="_blank">${isEn ? 'Local PDF & OCR to Markdown' : '本地 PDF / OCR 转 Markdown'}</a> ·
+            <a href="${isEn ? 'https://oktangle.com/llm-token-counter-chunker' : 'https://oktangle.com/zh/llm-token-counter-chunker'}" rel="noopener" target="_blank">${isEn ? 'RAG Token Counter & Chunker' : 'RAG Token 计数与切块'}</a> ·
+            <a href="${isEn ? 'https://oktangle.com/tools/ai-redactor' : 'https://oktangle.com/zh/tools/ai-redactor'}" rel="noopener" target="_blank">${isEn ? 'AI PII Redactor' : 'AI 隐私脱敏'}</a> ·
+            <a href="${isEn ? 'https://oktangle.com/tools/pdf-studio' : 'https://oktangle.com/zh/tools/pdf-studio'}" rel="noopener" target="_blank">${isEn ? 'Privacy PDF Studio' : '本地 PDF 工作台'}</a>
+          </p>
+        </section>
+
+        <section class="lm-sec">
           <h2>${isEn ? 'Frequently Asked Questions' : '常见问题 (FAQ)'}</h2>
           <div class="lm-faq">
             ${faqs.map((f) => html`<div class="lm-q"><h3>${f.q}</h3><p>${f.a}</p></div>`)}

@@ -358,7 +358,7 @@ async function run() {
   // 3. SEO 文件
   res = await app.request('/robots.txt', {}, env)
   text = await res.text()
-  assert(res.status === 200 && text.includes('Sitemap: https://freetokenbox.example.com/sitemap.xml'), 'robots.txt has sitemap')
+  assert(res.status === 200 && text.includes('Sitemap: https://freetokenbox.example.com/sitemap.xml') && !text.includes('Disallow:'), 'robots.txt has sitemap and zero Disallow rules')
 
   res = await app.request('/sitemap.xml', {}, env)
   text = await res.text()
@@ -609,17 +609,25 @@ async function run() {
   assert(!text.includes('offers documented resources'), 'English hero slideStats grammar fixed')
 
   // Google Publisher Policies (answer/9335564) 合规验证：
-  // 1) 导航型页面 /guides 与敏感/第三方中转/邀请码页不加载广告脚本，且敏感页不进 sitemap
+  // 1) 导航型页面 /guides 与敏感/第三方中转/邀请码页不加载广告脚本；第三方中转页 noindex 且不进 sitemap，小豆公测替代指南保留索引但无广告
   res = await app.request('/guides', {}, env); text = await res.text()
   assert(res.status === 200 && !text.includes('adsbygoogle.js'), '/guides index hub is ad-free')
-  for (const riskyPath of ['/token/100milionseek-free-api', '/token/doubao-xiaodou-invite-beta']) {
-    res = await app.request(riskyPath, {}, env)
-    if (res.status === 200) {
-      text = await res.text()
-      assert(text.includes('content="noindex, follow"') && !text.includes('adsbygoogle.js'), `policy-sensitive token is noindex & ad-free: ${riskyPath}`)
-    }
+  res = await app.request('/token/100milionseek-free-api', {}, env)
+  if (res.status === 200) {
+    text = await res.text()
+    assert(text.includes('content="noindex, follow"') && !text.includes('adsbygoogle.js'), 'policy-sensitive third-party relay is noindex & ad-free')
   }
-  assert(!smText.includes('/token/100milionseek-free-api') && !smText.includes('/token/doubao-xiaodou-invite-beta'), 'sitemap excludes policy-sensitive third-party relay and invite-code pages')
+  res = await app.request('/token/doubao-xiaodou-invite-beta', {}, env)
+  if (res.status === 200) {
+    text = await res.text()
+    assert(!text.includes('content="noindex, follow"') && !text.includes('adsbygoogle.js'), 'doubao-xiaodou editorial guide is indexable & ad-free')
+    assert(text.includes('https://oktangle.com/zh/tools/ai-redactor'), 'token detail renders Oktangle local privacy companion links')
+  }
+  assert(!smText.includes('/token/100milionseek-free-api'), 'sitemap excludes third-party relay page')
+
+  // 1b) GSC robots.txt 卫生：全站页脚不得直接链接到被 Disallow 的 /api/tokens，应指向 /api/docs
+  res = await app.request('/', {}, env); text = await res.text()
+  assert(!text.includes('href="/api/tokens"') && text.includes('href="/api/docs"'), 'global footer links to allowed /api/docs instead of disallowed /api/tokens')
 
   // 2) 商标非隶属声明、版权/DMCA 通道、隐私政策（Google Partner Sites + 本地工具隐私 + EEA/UK 意见征求）
   res = await app.request('/', {}, env); text = await res.text()

@@ -309,6 +309,10 @@ function renderCalculatorPage(lang, env) {
         '即使两项日预算都有余量，短时间内集中发送仍可能触及每分钟限制。只公布分钟额度、月额度或算力单位的平台，可以留空对应的日额度。Cloudflare Workers AI 应按模型费率查 Neurons。',
         'Bursts can hit per-minute limits even when daily capacity remains. Leave daily fields blank for quotas published by minute, month or compute unit. Check the model-specific Neuron rate for Cloudflare Workers AI.',
       )}</p>
+      <p>${t(
+        '需要把长文档按 Token 上限切块做 RAG，或在发送给免费 API 前本地脱敏邮箱与密钥？直接使用 Oktangle 本地工具：',
+        'Need to split long documents into RAG token chunks or redact PII locally before calling free AI tiers? Use Oktangle’s zero-upload local tools: ',
+      )}<a href="${isEn ? 'https://oktangle.com/llm-token-counter-chunker' : 'https://oktangle.com/zh/llm-token-counter-chunker'}" rel="noopener" target="_blank">${t('LLM Token 切块器', 'LLM Token Chunker')}</a> · <a href="${isEn ? 'https://oktangle.com/tools/ai-redactor' : 'https://oktangle.com/zh/tools/ai-redactor'}" rel="noopener" target="_blank">${t('AI 本地隐私脱敏', 'AI PII Redactor')}</a> · <a href="${isEn ? 'https://oktangle.com/tools/json-workbench' : 'https://oktangle.com/zh/tools/json-workbench'}" rel="noopener" target="_blank">${t('JSON 修复与差异对比', 'JSON Repair & Diff')}</a></p>
       <ul>
         <li><a href="https://openrouter.ai/docs/api_reference/limits">OpenRouter Limits</a></li>
         <li><a href="https://ai.google.dev/gemini-api/docs/rate-limits">Gemini API Rate Limits</a></li>
