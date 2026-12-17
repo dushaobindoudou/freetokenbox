@@ -342,6 +342,19 @@ export const siteCss = `
     .table-scroll { overflow-x: auto; }
     .comparison td { line-height: 1.7; min-width: 180px; }
     .related-guides { border-top: 1px solid var(--border); margin-top: 30px; padding-top: 16px; font-size: 14px; }
+    /* ---- 合作伙伴推广位 ---- */
+    .promo-strip { margin: 0 0 28px; }
+    .promo-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; font-size: 12px; font-family: var(--font-mono); color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
+    .promo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .promo-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-card); color: inherit; text-decoration: none; transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+    .promo-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px -10px rgba(0,0,0,.18); text-decoration: none; }
+    .promo-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+    .promo-body { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .promo-copy { min-width: 0; }
+    .promo-copy strong { display: block; font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .promo-copy span { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .promo-cta { flex: none; font-size: 12.5px; font-weight: 700; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent-border); padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+    .promo-card:hover .promo-cta { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
     /* ---- 响应式 ---- */
     @media (max-width: 980px) {
       .layout-grid { grid-template-columns: 1fr; }
@@ -350,6 +363,7 @@ export const siteCss = `
       .carousel-arrow { display: none; }
       .bs-grid { grid-template-columns: repeat(2, 1fr); }
       .tools-strip { grid-template-columns: 1fr; }
+      .promo-grid { grid-template-columns: 1fr; }
       .guide-cards { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {

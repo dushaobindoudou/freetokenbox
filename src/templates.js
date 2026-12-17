@@ -365,6 +365,7 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
     </section>
     <script>${raw(CAROUSEL_JS)}</script>`
   const body = html`
+    ${promoBannersBlock(lang)}
     ${!searchQuery && page === 1 ? html`<section class="editorial-intro">
       <h2>${lang === 'en' ? 'Free AI quotas, local models & cost tools for builders' : '面向开发者的 AI 免费额度、本地模型与用量估算工具'}</h2>
       <p>${lang === 'en' ? 'Compare documented free tiers across text APIs, image, speech, music, video and 3D platforms. Use our browser-based token calculator and local hardware picker to estimate real workloads before writing integration code.' : '系统整理文本 API、图片、语音、音乐、视频与 3D 平台的免费层与试用规则，区分网页额度、API 配额、重置周期与商用边界；配合站内 Token 估算器与本地模型选型工具，帮你在接入前算清真实用量与隐私边界。'}</p>
@@ -424,11 +425,7 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
         ${showFeatured ? html`<section class="widget">
           <h3>${s.sidebarHot}</h3>
           ${featured.slice(0, 5).map((t, i) => sideItem(t, lang, pre, i + 1))}
-        </section>
-    <section class="guide-cards" aria-label="${lang === 'en' ? 'Latest quota & policy changelog' : '最新额度与条款变动日志'}">
-      <h2>${lang === 'en' ? `2026–2027 Live Quota & Policy Tracker (Updated ${CONTENT_DATE})` : `2026–2027 平台额度与政策变动速递（更新于 ${CONTENT_DATE}）`} · <a href="${lp(lang, '/changelog')}">${lang === 'en' ? 'Full changelog →' : '完整日志 →'}</a></h2>
-      ${CHANGELOG_ENTRIES.slice(0, 3).map(e => html`<article><span class="g-date">${e.date} · ${e.tag[lang]}</span><h3><a href="${e[lang].href}">${e[lang].title}</a></h3><p>${e[lang].summary}</p></article>`)}
-    </section>` : ''}
+        </section>` : ''}
         <section class="widget">
           <h3>${s.sidebarLatest}</h3>
           ${latest.slice(0, 8).map((t) => sideItem(t, lang, pre))}
@@ -439,11 +436,7 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
           <div class="w-cats">
             ${categories.map((c) => html`<a href="${pre}/category/${c.name}">${categoryLabel(c.name, lang)}<span class="n">${c.count}</span></a>`)}
           </div>
-        </section>
-    <section class="guide-cards" aria-label="${lang === 'en' ? 'Latest quota & policy changelog' : '最新额度与条款变动日志'}">
-      <h2>${lang === 'en' ? `2026–2027 Live Quota & Policy Tracker (Updated ${CONTENT_DATE})` : `2026–2027 平台额度与政策变动速递（更新于 ${CONTENT_DATE}）`} · <a href="${lp(lang, '/changelog')}">${lang === 'en' ? 'Full changelog →' : '完整日志 →'}</a></h2>
-      ${CHANGELOG_ENTRIES.slice(0, 3).map(e => html`<article><span class="g-date">${e.date} · ${e.tag[lang]}</span><h3><a href="${e[lang].href}">${e[lang].title}</a></h3><p>${e[lang].summary}</p></article>`)}
-    </section>` : ''}
+        </section>` : ''}
         <section class="widget">
           <h3>${lang === 'en' ? 'Oktangle Local Privacy Tools' : 'Oktangle 本地零上传工具箱'}</h3>
           <div class="w-item">
@@ -494,10 +487,6 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
           </span>
         </a>`)}
       </div>
-    </section>
-    <section class="guide-cards" aria-label="${lang === 'en' ? 'Latest quota & policy changelog' : '最新额度与条款变动日志'}">
-      <h2>${lang === 'en' ? `2026–2027 Live Quota & Policy Tracker (Updated ${CONTENT_DATE})` : `2026–2027 平台额度与政策变动速递（更新于 ${CONTENT_DATE}）`} · <a href="${lp(lang, '/changelog')}">${lang === 'en' ? 'Full changelog →' : '完整日志 →'}</a></h2>
-      ${CHANGELOG_ENTRIES.slice(0, 3).map(e => html`<article><span class="g-date">${e.date} · ${e.tag[lang]}</span><h3><a href="${e[lang].href}">${e[lang].title}</a></h3><p>${e[lang].summary}</p></article>`)}
     </section>` : ''}
   `
   return layout({
@@ -525,6 +514,44 @@ function sideItem(t, lang, pre, rank) {
     </div>
     <a class="w-go" href="${pre}/token/${t.slug}" aria-label="${s.view}">${s.view}</a>
   </div>`
+}
+
+/** 合作伙伴置顶视觉推广位（腾讯云国际站 + 腾讯 WorkBuddy） */
+export function promoBannersBlock(lang = 'zh') {
+  const isEn = lang === 'en'
+  const items = [
+    {
+      href: 'https://curl.qcloud.com/qScNGeOC',
+      img: 'https://oktangle.com/promo/tencent-cloud-intl.jpg',
+      title: isEn ? 'Tencent Cloud International · Cloud & AI Deals' : '腾讯云国际站 · 全站云产品大促专区',
+      desc: isEn ? 'Lighthouse servers, COS storage & Agent dev platform promos.' : '轻量服务器、对象存储、智能体开发平台等多款福利一站购齐',
+      cta: isEn ? 'Shop Deals →' : '立即选购 →',
+    },
+    {
+      href: 'https://curl.qcloud.com/kmsgnXbm',
+      img: 'https://oktangle.com/promo/tencent-workbuddy.jpg',
+      title: isEn ? 'Tencent WorkBuddy · AI Expert Team in One Prompt' : '腾讯 WorkBuddy · 一句话召唤 AI 专家团自动开工',
+      desc: isEn ? 'Fast execution and autonomous AI workflows anywhere.' : '快速执行、随时办公，一站式多智能体协作提效',
+      cta: isEn ? 'Try Now →' : '立即体验 →',
+    },
+  ]
+  return html`<section class="promo-strip" aria-label="${isEn ? 'Featured Partners' : '合作伙伴推荐'}">
+    <div class="promo-head">
+      <span>${isEn ? 'Featured Partners · Sponsored' : '合作伙伴推荐 · 限时福利'}</span>
+    </div>
+    <div class="promo-grid">
+      ${items.map((item) => html`<a class="promo-card" href="${item.href}" target="_blank" rel="noopener noreferrer sponsored">
+        <img class="promo-img" src="${item.img}" alt="${item.title}" loading="eager" width="1280" height="720" />
+        <div class="promo-body">
+          <div class="promo-copy">
+            <strong>${item.title}</strong>
+            <span>${item.desc}</span>
+          </div>
+          <span class="promo-cta">${item.cta}</span>
+        </div>
+      </a>`)}
+    </div>
+  </section>`
 }
 
 /** 按分类动态生成对应 Oktangle 浏览器本地配套工具卡片 */
@@ -657,6 +684,7 @@ export function tokenPage(token, env, related = [], lang = 'zh') {
         <a class="btn btn-quiet" href="${lp(lang, '/calculator')}">${lang === 'en' ? 'Estimate quota usage' : '测算所需额度'}</a>
         <a class="btn btn-quiet" href="${lp(lang, '/')}">${s.back}</a>
       </div>
+      <div style="margin-top:24px">${promoBannersBlock(lang)}</div>
       ${oktangleCompanionBlock(token.category, lang)}
       <nav class="related-guides" aria-label="${lang === 'en' ? 'Recommended engineering guides' : '配套接入与省额指南'}">
         <p><strong>${lang === 'en' ? 'Recommended guides before integration:' : '接入前推荐阅读：'}</strong></p>
@@ -681,10 +709,6 @@ export function tokenPage(token, env, related = [], lang = 'zh') {
           <a class="claim" href="${pre}/token/${t.slug}">${s.view}</a>
         </article>` })}
       </div>
-    </section>
-    <section class="guide-cards" aria-label="${lang === 'en' ? 'Latest quota & policy changelog' : '最新额度与条款变动日志'}">
-      <h2>${lang === 'en' ? `2026–2027 Live Quota & Policy Tracker (Updated ${CONTENT_DATE})` : `2026–2027 平台额度与政策变动速递（更新于 ${CONTENT_DATE}）`} · <a href="${lp(lang, '/changelog')}">${lang === 'en' ? 'Full changelog →' : '完整日志 →'}</a></h2>
-      ${CHANGELOG_ENTRIES.slice(0, 3).map(e => html`<article><span class="g-date">${e.date} · ${e.tag[lang]}</span><h3><a href="${e[lang].href}">${e[lang].title}</a></h3><p>${e[lang].summary}</p></article>`)}
     </section>` : ''}
 
 
