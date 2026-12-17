@@ -181,6 +181,7 @@ export function layout({ title, description, path, env, body, hero = null, extra
         <a class="lang-switch" href="${lang === 'zh' ? '/en' + cleanPath + suffix : cleanPath + suffix}" hreflang="${lang === 'zh' ? 'en' : 'zh-CN'}">${t.switchLabel}</a>
       </div>
     </div>
+    ${!cleanPath.startsWith('/admin') ? promoHeaderRibbon(lang) : ''}
   </header>
   ${hero || ''}
   <main>
@@ -365,7 +366,6 @@ export function homePage({ featured, items, categories, page, totalPages, env, q
     </section>
     <script>${raw(CAROUSEL_JS)}</script>`
   const body = html`
-    ${promoBannersBlock(lang)}
     ${!searchQuery && page === 1 ? html`<section class="editorial-intro">
       <h2>${lang === 'en' ? 'Free AI quotas, local models & cost tools for builders' : '面向开发者的 AI 免费额度、本地模型与用量估算工具'}</h2>
       <p>${lang === 'en' ? 'Compare documented free tiers across text APIs, image, speech, music, video and 3D platforms. Use our browser-based token calculator and local hardware picker to estimate real workloads before writing integration code.' : '系统整理文本 API、图片、语音、音乐、视频与 3D 平台的免费层与试用规则，区分网页额度、API 配额、重置周期与商用边界；配合站内 Token 估算器与本地模型选型工具，帮你在接入前算清真实用量与隐私边界。'}</p>
@@ -516,42 +516,26 @@ function sideItem(t, lang, pre, rank) {
   </div>`
 }
 
-/** 合作伙伴置顶视觉推广位（腾讯云国际站 + 腾讯 WorkBuddy） */
-export function promoBannersBlock(lang = 'zh') {
+/** 全站吸顶 Header 紧凑推广条（腾讯云国际站 + 腾讯 WorkBuddy） */
+function promoHeaderRibbon(lang = 'zh') {
   const isEn = lang === 'en'
-  const items = [
-    {
-      href: 'https://curl.qcloud.com/qScNGeOC',
-      img: 'https://oktangle.com/promo/tencent-cloud-intl.jpg',
-      title: isEn ? 'Tencent Cloud International · Cloud & AI Deals' : '腾讯云国际站 · 全站云产品大促专区',
-      desc: isEn ? 'Lighthouse servers, COS storage & Agent dev platform promos.' : '轻量服务器、对象存储、智能体开发平台等多款福利一站购齐',
-      cta: isEn ? 'Shop Deals →' : '立即选购 →',
-    },
-    {
-      href: 'https://curl.qcloud.com/kmsgnXbm',
-      img: 'https://oktangle.com/promo/tencent-workbuddy.jpg',
-      title: isEn ? 'Tencent WorkBuddy · AI Expert Team in One Prompt' : '腾讯 WorkBuddy · 一句话召唤 AI 专家团自动开工',
-      desc: isEn ? 'Fast execution and autonomous AI workflows anywhere.' : '快速执行、随时办公，一站式多智能体协作提效',
-      cta: isEn ? 'Try Now →' : '立即体验 →',
-    },
-  ]
-  return html`<section class="promo-strip" aria-label="${isEn ? 'Featured Partners' : '合作伙伴推荐'}">
-    <div class="promo-head">
-      <span>${isEn ? 'Featured Partners · Sponsored' : '合作伙伴推荐 · 限时福利'}</span>
+  return html`<div class="promo-ribbon" role="region" aria-label="${isEn ? 'Featured Partners' : '合作伙伴推荐'}">
+    <div class="promo-ribbon-in">
+      <span class="promo-tag">${isEn ? 'Partners' : '推荐'}</span>
+      <a class="promo-pill" href="https://curl.qcloud.com/qScNGeOC" target="_blank" rel="noopener noreferrer sponsored">
+        <img src="https://oktangle.com/promo/tencent-cloud-intl.jpg" alt="${isEn ? 'Tencent Cloud International' : '腾讯云国际站'}" width="34" height="20" />
+        <span>${isEn ? 'Tencent Cloud Intl' : '腾讯云国际站'}</span>
+        <span class="promo-sub">${isEn ? '· Cloud & AI Deals' : '· 全站云产品大促'}</span>
+        <span class="promo-go">↗</span>
+      </a>
+      <a class="promo-pill" href="https://curl.qcloud.com/kmsgnXbm" target="_blank" rel="noopener noreferrer sponsored">
+        <img src="https://oktangle.com/promo/tencent-workbuddy.jpg" alt="${isEn ? 'Tencent WorkBuddy' : '腾讯 WorkBuddy'}" width="34" height="20" />
+        <span>${isEn ? 'WorkBuddy' : '腾讯 WorkBuddy'}</span>
+        <span class="promo-sub">${isEn ? '· AI Expert Team' : '· AI 专家团自动开工'}</span>
+        <span class="promo-go">↗</span>
+      </a>
     </div>
-    <div class="promo-grid">
-      ${items.map((item) => html`<a class="promo-card" href="${item.href}" target="_blank" rel="noopener noreferrer sponsored">
-        <img class="promo-img" src="${item.img}" alt="${item.title}" loading="eager" width="1280" height="720" />
-        <div class="promo-body">
-          <div class="promo-copy">
-            <strong>${item.title}</strong>
-            <span>${item.desc}</span>
-          </div>
-          <span class="promo-cta">${item.cta}</span>
-        </div>
-      </a>`)}
-    </div>
-  </section>`
+  </div>`
 }
 
 /** 按分类动态生成对应 Oktangle 浏览器本地配套工具卡片 */
@@ -684,7 +668,6 @@ export function tokenPage(token, env, related = [], lang = 'zh') {
         <a class="btn btn-quiet" href="${lp(lang, '/calculator')}">${lang === 'en' ? 'Estimate quota usage' : '测算所需额度'}</a>
         <a class="btn btn-quiet" href="${lp(lang, '/')}">${s.back}</a>
       </div>
-      <div style="margin-top:24px">${promoBannersBlock(lang)}</div>
       ${oktangleCompanionBlock(token.category, lang)}
       <nav class="related-guides" aria-label="${lang === 'en' ? 'Recommended engineering guides' : '配套接入与省额指南'}">
         <p><strong>${lang === 'en' ? 'Recommended guides before integration:' : '接入前推荐阅读：'}</strong></p>

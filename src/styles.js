@@ -342,19 +342,16 @@ export const siteCss = `
     .table-scroll { overflow-x: auto; }
     .comparison td { line-height: 1.7; min-width: 180px; }
     .related-guides { border-top: 1px solid var(--border); margin-top: 30px; padding-top: 16px; font-size: 14px; }
-    /* ---- 合作伙伴推广位 ---- */
-    .promo-strip { margin: 0 0 28px; }
-    .promo-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; font-size: 12px; font-family: var(--font-mono); color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
-    .promo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .promo-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-card); color: inherit; text-decoration: none; transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
-    .promo-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px -10px rgba(0,0,0,.18); text-decoration: none; }
-    .promo-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--surface-2); border-bottom: 1px solid var(--border); }
-    .promo-body { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .promo-copy { min-width: 0; }
-    .promo-copy strong { display: block; font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.35; }
-    .promo-copy span { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); line-height: 1.45; }
-    .promo-cta { flex: none; font-size: 12.5px; font-weight: 700; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent-border); padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
-    .promo-card:hover .promo-cta { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    /* ---- 合作伙伴全站吸顶紧凑条（嵌于 header 底部，不干扰正文功能） ---- */
+    .promo-ribbon { border-top: 1px solid var(--border); background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+    .promo-ribbon-in { max-width: 1120px; margin: 0 auto; padding: 5px 24px; display: flex; align-items: center; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+    .promo-ribbon-in::-webkit-scrollbar { display: none; }
+    .promo-tag { flex: none; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+    .promo-pill { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 2px 10px 2px 3px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: border-color .15s ease, background .15s ease; }
+    .promo-pill:hover { border-color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+    .promo-pill img { width: 34px; height: 20px; border-radius: 999px; object-fit: cover; display: block; flex: none; }
+    .promo-pill .promo-sub { font-weight: 400; color: var(--muted); }
+    .promo-pill .promo-go { font-family: var(--font-mono); font-size: 11px; color: var(--accent-strong); }
     /* ---- 响应式 ---- */
     @media (max-width: 980px) {
       .layout-grid { grid-template-columns: 1fr; }
@@ -363,7 +360,6 @@ export const siteCss = `
       .carousel-arrow { display: none; }
       .bs-grid { grid-template-columns: repeat(2, 1fr); }
       .tools-strip { grid-template-columns: 1fr; }
-      .promo-grid { grid-template-columns: 1fr; }
       .guide-cards { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
@@ -371,6 +367,8 @@ export const siteCss = `
       .nav-links { font-size: 12px; }
       .nav-links a { padding: 6px; }
       .nav-search { display: none; }
+      .promo-ribbon-in { padding: 5px 12px; gap: 6px; }
+      .promo-pill .promo-sub, .promo-tag { display: none; }
       main { padding: 26px 16px 60px; }
       .article { padding: 24px; }
       .slide-inner { padding: 38px 16px 32px; }
