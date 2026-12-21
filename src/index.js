@@ -1,5 +1,8 @@
 import { registerXiaodou, XIAODOU_LINKS_CHECKED, XIAODOU_PATH, XIAODOU_SOURCES } from './xiaodou.js'
 import { registerCalculator, CALCULATOR_UPDATED } from './calculator.js'
+import { registerPricing, PRICING_UPDATED, PRICING_MODELS } from './pricing.js'
+import { registerVerify, VERIFY_UPDATED } from './verify.js'
+import { registerMcp } from './mcp.js'
 import { categoryLabel } from './i18n.js'
 import { OG_IMAGE_BASE64 } from './og-image.js'
 import { registerEditorial } from './editorial.js'
@@ -84,13 +87,24 @@ app.use('*', async (c, next) => {
 // - 静态/机器可读文件（sitemap/robots/llms/ai.json/rss/tokens.md）：较长缓存
 app.use('*', async (c, next) => {
   const path = c.req.path
-  const isApi = path.startsWith('/api/')
+  const isApi = path.startsWith('/api/') || path === '/mcp'
   const isAdmin = path.startsWith('/admin')
   const isStatic =
     path === '/sitemap.xml' || path === '/robots.txt' || path === '/rss.xml' ||
     path === '/llms.txt' || path === '/llms-full.txt' || path === '/ai.json' ||
-    path === '/tokens.md' || path === '/local.md' || path === '/local.json' || path === '/.well-known/ai-plugin.json'
+    path === '/tokens.md' || path === '/local.md' || path === '/local.json' || path === '/pricing.md' || path === '/pricing.json' || path === '/.well-known/ai-plugin.json' || path === '/.well-known/mcp.json'
   const isAsset = /\.(txt|xml|json|md|rss|png|svg|ico|webp|css|js)$/.test(path)
+  const isPublicMachine = isApi || path.startsWith('/.well-known/') || path.endsWith('.json') || path.endsWith('.md')
+
+  // 通用开放 API / MCP 跨域支持（便于浏览器前端、第三方站与 AI Agent 直接调用）
+  if (isPublicMachine) {
+    c.header('Access-Control-Allow-Origin', '*')
+    c.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+    c.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Accept')
+    if (c.req.method === 'OPTIONS') {
+      return c.body(null, 204)
+    }
+  }
 
   // 安全头（所有响应）
   c.header('X-Content-Type-Options', 'nosniff')
@@ -274,6 +288,9 @@ app.get('/en/tags/:tag', (c) => renderTag(c, 'en'))
 registerEditorial(app)
 registerLocalModels(app)
 registerCalculator(app)
+registerPricing(app)
+registerVerify(app)
+registerMcp(app)
 for (const lang of ['zh', 'en']) {
   app.get(lp(lang, '/directory'), async c => {
     const result = await listTokens(c.env, { status:'published', pageSize:1000 })
@@ -347,7 +364,9 @@ app.get('/llms.txt', async (c) => {
     `## 主要页面`,
     ``,
     `- [首页](${base}/): 免费层与试用额度目录，浏览当前已核查资源`,
-    `- [AI Token 与免费额度计算器](${base}/calculator): 估算提示词和多轮用量，按实际额度与单价核对预算`,
+    `- [大模型 API 充值比价中心](${base}/pricing): 横向对比 ${PRICING_MODELS.length} 个官方与正规聚合渠道单价、缓存折扣、Batch 五折、峰谷半价与全球官方订阅低价区`,
+    `- [AI 模型真伪与 API 照妖镜](${base}/verify): 100% 浏览器直连检测中转站回传模型 ID、TTFT/TPS、Token 虚标、Tool-Calling 透传与 1–355 随机整数行为指纹`,
+    `- [AI Token 与免费额度计算器](${base}/calculator): 估算提示词、多轮用量与 MCP Schema 膨胀，一键生成 429 多源降级路由配置`,
     `- [本地免费模型选型](${base}/local): 按 8GB–64GB 内存/显存匹配 ${LOCAL_MODELS.length} 个开源本地离线模型（含 Ollama 一键命令）`,
     `- [使用指南](${base}/guides): ${GUIDES.length} 篇选型、接入、路由降级、安全与限流排查深度指南`,
     `- [2026–2027 额度变动日志](${base}/changelog): 按日期追踪主流 AI API 免费层政策变化、窗口到期与横评更新`,
@@ -358,10 +377,14 @@ app.get('/llms.txt', async (c) => {
     `## 机器可读接口（Agent / LLM 推荐）`,
     ``,
     `- [JSON 数据](${base}/ai.json): 全部条目结构化 JSON`,
+    `- [Remote MCP Server](${base}/mcp): 免鉴权无状态 MCP JSON-RPC 2.0 服务（5 个工具 + 2 个目录资源，清单见 /.well-known/mcp.json）`,
+    `- [OpenAI Function Calling 工具定义](${base}/api/v1/tools): 可直接挂入任意大模型的标准 JSON Schema 工具集`,
     `- [OpenAPI 规范](${base}/api/openapi.json): 标准 OpenAPI 3.0 规范`,
     `- [Markdown 导出](${base}/tokens.md): 全部条目 Markdown 文本`,
     `- [本地模型 Markdown](${base}/local.md): 按硬件分档的本地开源模型速查表`,
     `- [本地模型 JSON](${base}/local.json): 本地开源模型结构化 JSON 数据`,
+    `- [充值比价 Markdown](${base}/pricing.md): 官方与正规聚合 API 百万 Token 单价速查表`,
+    `- [充值比价 JSON](${base}/pricing.json): 大模型 API 充值比价结构化 JSON 数据`,
     `- [REST API](${base}/api/tokens): 分页/分类/标签/搜索 JSON 接口`,
     ``,
     `## 已核查资源与变更说明`,
@@ -518,6 +541,53 @@ app.get('/api/openapi.json', async (c) => {
         get: { summary: '获取单条详情', parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }], responses: { '200': { description: 'OK' } } },
       },
       '/api/stats': { get: { summary: '站点统计', responses: { '200': { description: 'OK' } } } },
+      '/api/pricing': {
+        get: {
+          summary: '官方 LLM API 按量比价（支持档位/支付/缓存命中率/Batch/低谷动态估算月费）',
+          parameters: [
+            { name: 'tier', in: 'query', schema: { type: 'string', enum: ['all', 'flagship', 'balanced', 'economy', 'aggregator'] } },
+            { name: 'payment', in: 'query', schema: { type: 'string', enum: ['all', 'cn', 'intl'] } },
+            { name: 'inM', in: 'query', schema: { type: 'number' } },
+            { name: 'outM', in: 'query', schema: { type: 'number' } },
+            { name: 'cacheHit', in: 'query', schema: { type: 'number' } },
+            { name: 'offPeak', in: 'query', schema: { type: 'integer' } },
+            { name: 'batch', in: 'query', schema: { type: 'integer' } },
+          ],
+          responses: { '200': { description: 'OK' } },
+        },
+      },
+      '/api/subscriptions': {
+        get: {
+          summary: 'AI 会员订阅全球官方低价区对照表（ChatGPT/Claude/Gemini/Cursor/Grok/Copilot）',
+          parameters: [
+            { name: 'product', in: 'query', schema: { type: 'string', enum: ['all', 'chatgpt', 'claude', 'gemini', 'cursor', 'grok', 'copilot'] } },
+            { name: 'fx', in: 'query', schema: { type: 'number' } },
+          ],
+          responses: { '200': { description: 'OK' } },
+        },
+      },
+      '/api/local-models': {
+        get: {
+          summary: '按内存/显存与任务筛选本地离线 Ollama 开源模型',
+          parameters: [
+            { name: 'maxRamGb', in: 'query', schema: { type: 'number' } },
+            { name: 'task', in: 'query', schema: { type: 'string', enum: ['all', 'chat', 'code', 'reason', 'vision', 'light'] } },
+            { name: 'q', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: { '200': { description: 'OK' } },
+        },
+      },
+      '/api/estimate': {
+        get: { summary: '多轮对话与 MCP Schema Token 用量及月费估算（支持 GET/POST）', responses: { '200': { description: 'OK' } } },
+        post: { summary: '多轮对话与 MCP Schema Token 用量及月费估算（JSON body）', responses: { '200': { description: 'OK' } } },
+      },
+      '/api/v1/tools': {
+        get: { summary: '返回 OpenAI Function-Calling 兼容工具定义（可直接传给大模型）', responses: { '200': { description: 'OK' } } },
+      },
+      '/mcp': {
+        get: { summary: 'Remote MCP Server 元数据与工具清单', responses: { '200': { description: 'OK' } } },
+        post: { summary: 'Remote MCP JSON-RPC 2.0 端点（initialize / tools/list / tools/call / resources/read）', responses: { '200': { description: 'OK' } } },
+      },
     },
   })
 })
@@ -533,6 +603,14 @@ app.get('/api/docs', async (c) => {
       <pre><code>GET ${base}/api/tokens?category=free-api&tag=llm&q=deepseek&page=1&pageSize=50
 GET ${base}/api/tokens/:slug
 GET ${base}/api/stats
+GET ${base}/api/pricing?tier=flagship&payment=cn&inM=30&outM=6&cacheHit=50
+GET ${base}/api/subscriptions?product=chatgpt
+GET ${base}/api/local-models?maxRamGb=24&task=code
+POST ${base}/api/estimate  (JSON: sessions, turns, input, growth, output, mcpServers)
+GET ${base}/api/v1/tools   (OpenAI / LLM Function-Calling schemas)
+POST ${base}/mcp           (Stateless Remote MCP JSON-RPC 2.0)
+GET ${base}/.well-known/mcp.json
+GET ${base}/pricing.json
 GET ${base}/ai.json</code></pre>
       <h2>字段</h2>
       <table class="list">
@@ -605,6 +683,8 @@ app.get('/sitemap.xml', async (c) => {
   }
   const corePaths = [
     { path: '/', lastmod: CONTENT_DATE },
+    { path: '/pricing', lastmod: PRICING_UPDATED },
+    { path: '/verify', lastmod: VERIFY_UPDATED },
     { path: '/changelog', lastmod: CONTENT_DATE },
     { path: '/calculator', lastmod: CALCULATOR_UPDATED },
     { path: '/local', lastmod: LOCAL_UPDATED },

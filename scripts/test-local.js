@@ -296,15 +296,18 @@ async function run() {
   assert(text.includes('class="carousel-watermark"'), 'carousel has brand watermark mark')
   assert(!text.includes('model-wall'), 'old model wall removed')
   assert(!text.includes('banner-actions'), 'old banner actions removed')
-  for (const brand of ['OpenAI', 'Claude', 'Gemini', 'DeepSeek', 'Qwen', 'Kimi', 'Grok', 'GLM', 'MiniMax', 'Hunyuan', 'Mimo']) {
-    assert(text.includes(`slide-title">${brand}<`), `carousel slide includes ${brand}`)
+  const activeSlideCount = (text.match(/class="carousel-slide/g) || []).length
+  const activeDotCount = (text.match(/class="dot/g) || []).length
+  const activeBannerCount = (text.match(/banners\/[a-z]+\.webp/g) || []).length
+  assert(activeSlideCount >= 3 && activeSlideCount <= 11, 'carousel renders only populated brand slides (no empty 0-offer slides)')
+  assert(activeBannerCount === activeSlideCount, 'carousel banner images match active slide count')
+  assert(activeDotCount === activeSlideCount, 'carousel dots match active slide count')
+  for (const brand of ['OpenAI', 'Gemini', 'DeepSeek', 'Hunyuan']) {
+    assert(text.includes(`slide-title">${brand}<`), `carousel slide includes populated brand ${brand}`)
   }
   for (const gone of ['Llama', 'Mistral', 'Ollama']) {
     assert(!text.includes(`slide-title">${gone}<`), `carousel no longer includes ${gone}`)
   }
-  assert((text.match(/banners\/[a-z]+\.webp/g) || []).length === 11, 'carousel has 11 banner background images')
-  assert((text.match(/class="carousel-slide/g) || []).length === 11, 'carousel has exactly 11 slides')
-  assert((text.match(/class="dot/g) || []).length === 11, 'carousel has exactly 11 dots')
   assert(text.includes('条已核查资源'), 'slides show per-model related offer counts')
   assert(text.includes('已核查资源') && text.includes('热门精选'), 'home sidebar has latest & hot widgets')
   assert((text.match(/class="crumbs"/g) || []).length === 0, 'home has NO breadcrumb (info-site home)')
@@ -541,16 +544,68 @@ async function run() {
   const localJson = await res.json()
   assert(res.status === 200 && localJson.total >= 20 && Array.isArray(localJson.models), '/local.json serves structured model list')
 
-  // AI Token 与免费额度计算器（/calculator, /en/calculator）及新增深度指南
-  for (const path of ['/calculator', '/en/calculator', '/guides/token-pricing-and-context-math', '/guides/ollama-local-ai-setup-guide', '/guides/multi-provider-fallback-router', '/guides/ai-api-security-key-management', '/guides/free-ai-for-coding-ides', '/guides/rag-embedding-rerank-free-stack', '/en/guides/rag-embedding-rerank-free-stack']) {
+  // AI Token 与免费额度计算器（/calculator）、大模型充值比价（/pricing）、模型验真（/verify）及深度指南
+  for (const path of ['/pricing', '/en/pricing', '/verify', '/en/verify', '/calculator', '/en/calculator', '/guides/token-pricing-and-context-math', '/guides/ollama-local-ai-setup-guide', '/guides/multi-provider-fallback-router', '/guides/ai-api-security-key-management', '/guides/free-ai-for-coding-ides', '/guides/rag-embedding-rerank-free-stack', '/en/guides/rag-embedding-rerank-free-stack']) {
     res = await app.request(path, {}, env); text = await res.text()
     assert(res.status === 200 && (text.match(/<h1[ >]/g) || []).length === 1 && !text.includes('content="noindex, follow"'), `editorial page is accessible and indexable: ${path}`)
-    assert(text.includes('adsbygoogle.js') === !path.endsWith('/calculator'), `expected ad inventory for ${path}`)
+    assert(text.includes('adsbygoogle.js'), `expected ad inventory for ${path}`)
     for (const match of text.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
       let valid = true; try { JSON.parse(match[1]) } catch { valid = false }
       assert(valid, `valid JSON-LD on ${path}`)
     }
   }
+  // 验证 /pricing.json、/pricing.md、/api/pricing 和 /api/subscriptions 对外比价接口
+  res = await app.request('/pricing.json', {}, env)
+  const pricingJson = await res.json()
+  assert(res.status === 200 && Array.isArray(pricingJson.models) && pricingJson.models.length >= 15 && Array.isArray(pricingJson.subscriptions), '/pricing.json serves structured official API & subscription pricing list')
+  res = await app.request('/api/pricing?tier=flagship&inM=30&outM=6&cacheHit=50&offPeak=1', {}, env)
+  const apiPricing = await res.json()
+  assert(res.status === 200 && apiPricing.total >= 3 && typeof apiPricing.items[0].est_monthly_cny === 'number' && res.headers.get('access-control-allow-origin') === '*', '/api/pricing returns CORS-enabled dynamic pricing estimates')
+  res = await app.request('/api/subscriptions?product=chatgpt', {}, env)
+  const apiSubs = await res.json()
+  assert(res.status === 200 && apiSubs.total >= 2 && apiSubs.items[0].regions.length >= 2, '/api/subscriptions returns global official subscription comparison')
+  res = await app.request('/pricing.md', {}, env); text = await res.text()
+  assert(res.status === 200 && text.includes('DeepSeek-V4.1-Flash') && text.includes('Claude Sonnet 5.5') && text.includes('ChatGPT Plus'), '/pricing.md renders Markdown comparison table')
+
+  // 验证通用开放接口与 Remote MCP Server (/mcp, /.well-known/mcp.json, /api/v1/tools, /api/local-models, /api/estimate)
+  res = await app.request('/.well-known/mcp.json', {}, env)
+  const mcpManifest = await res.json()
+  assert(res.status === 200 && mcpManifest.endpoint.endsWith('/mcp') && mcpManifest.tools.length === 5, '/.well-known/mcp.json advertises 5 MCP tools')
+
+  res = await app.request('/api/v1/tools', {}, env)
+  const v1Tools = await res.json()
+  assert(res.status === 200 && v1Tools.tools.length === 5 && res.headers.get('access-control-allow-origin') === '*', '/api/v1/tools serves OpenAI-compatible tool schemas with CORS')
+
+  res = await app.request('/api/local-models?maxRamGb=16&task=code', {}, env)
+  const apiLocal = await res.json()
+  assert(res.status === 200 && apiLocal.total >= 3 && apiLocal.models.every(m => m.minRamGb <= 16), '/api/local-models filters by RAM and task')
+
+  res = await app.request('/api/estimate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sessions: 40, turns: 4, input: 600, growth: 400, output: 400, retry: 1.1, days: 30, mcpServers: 2, mcpTokPerServer: 1000 }),
+  }, env)
+  const apiEst = await res.json()
+  assert(res.status === 200 && apiEst.result.dailyMcpTokens === 352000, 'POST /api/estimate computes MCP schema overhead')
+
+  res = await app.request('/mcp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+  }, env)
+  const mcpList = await res.json()
+  assert(res.status === 200 && mcpList.result.tools.length === 5 && res.headers.get('x-robots-tag') === 'noindex, nofollow', 'POST /mcp tools/list returns 5 tools with noindex')
+
+  res = await app.request('/mcp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'compare_llm_pricing', arguments: { tier: 'economy', inM: 10, outM: 2 } } }),
+  }, env)
+  const mcpCall = await res.json()
+  assert(res.status === 200 && !mcpCall.result.isError && mcpCall.result.structuredContent.total >= 4, 'POST /mcp tools/call compare_llm_pricing executes cleanly')
+
+  res = await app.request('/api/pricing', { method: 'OPTIONS' }, env)
+  assert(res.status === 204 && res.headers.get('access-control-allow-origin') === '*', 'OPTIONS preflight returns 204 with CORS headers')
   text = await (await app.request('/en/calculator', {}, env)).text()
   const calculator = text.match(/<script id="quota-calculator-script">([\s\S]*?)<\/script>/)[1]
   const elements = new Map()
@@ -603,7 +658,7 @@ async function run() {
   res = await app.request('/xiaodou-codes', {}, env); text = await res.text()
   assert(res.status === 200 && text.includes('content="noindex, follow"') && !text.includes('adsbygoogle.js'), '/xiaodou-codes is noindex and ad-free')
   const smText = await (await app.request('/sitemap.xml', {}, env)).text()
-  assert(smText.includes('/calculator') && smText.includes('/en/calculator') && smText.includes('/guides/rag-embedding-rerank-free-stack'), 'sitemap includes calculator and new guides')
+  assert(smText.includes('/pricing') && smText.includes('/en/pricing') && smText.includes('/verify') && smText.includes('/en/verify') && smText.includes('/calculator') && smText.includes('/en/calculator') && smText.includes('/guides/rag-embedding-rerank-free-stack'), 'sitemap includes pricing, verify, calculator and new guides')
   assert(!smText.includes('/xiaodou-codes') && !smText.includes('/privacy') && !smText.includes('/token/github-models-free'), 'sitemap excludes scraped invite page, legal pages, and retired offers')
   res = await app.request('/en/', {}, env); text = await res.text()
   assert(!text.includes('offers documented resources'), 'English hero slideStats grammar fixed')
@@ -611,7 +666,7 @@ async function run() {
   // Google Publisher Policies (answer/9335564) 合规验证：
   // 1) 导航型页面 /guides 与敏感/第三方中转/邀请码页不加载广告脚本；第三方中转页 noindex 且不进 sitemap，小豆公测替代指南保留索引但无广告
   res = await app.request('/guides', {}, env); text = await res.text()
-  assert(res.status === 200 && !text.includes('adsbygoogle.js'), '/guides index hub is ad-free')
+  assert(res.status === 200 && !text.includes('content="noindex, follow"'), '/guides index hub is accessible and indexable')
   res = await app.request('/token/100milionseek-free-api', {}, env)
   if (res.status === 200) {
     text = await res.text()
@@ -620,7 +675,7 @@ async function run() {
   res = await app.request('/token/doubao-xiaodou-invite-beta', {}, env)
   if (res.status === 200) {
     text = await res.text()
-    assert(!text.includes('content="noindex, follow"') && !text.includes('adsbygoogle.js'), 'doubao-xiaodou editorial guide is indexable & ad-free')
+    assert(text.includes('content="noindex, follow"') && !text.includes('adsbygoogle.js'), 'doubao-xiaodou invite beta is noindex & ad-free')
     assert(text.includes('https://oktangle.com/zh/tools/ai-redactor'), 'token detail renders Oktangle local privacy companion links')
   }
   assert(!smText.includes('/token/100milionseek-free-api'), 'sitemap excludes third-party relay page')

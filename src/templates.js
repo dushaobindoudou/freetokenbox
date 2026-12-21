@@ -117,7 +117,7 @@ export function layout({ title, description, path, env, body, hero = null, extra
   const canonical = base ? `${base}${lp(lang, cleanPath)}${suffix}` : ''
   const hidden = noindex || params.has('q') || cleanPath.startsWith('/admin') || cleanPath.startsWith('/api/') || cleanPath.startsWith('/tags/')
   const robots = hidden ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
-  const adEligible = allowAds && !hidden && ((cleanPath === '/' && page === 1) || cleanPath === '/local' || cleanPath === '/calculator' || cleanPath === '/changelog' || cleanPath === '/guides' || cleanPath.startsWith('/token/') || cleanPath.startsWith('/guides/'))
+  const adEligible = allowAds && !hidden && ((cleanPath === '/' && page === 1) || cleanPath === '/local' || cleanPath === '/pricing' || cleanPath === '/verify' || cleanPath === '/calculator' || cleanPath === '/changelog' || cleanPath === '/guides' || cleanPath.startsWith('/token/') || cleanPath.startsWith('/guides/'))
   const desc = description || siteDescription(lang)
   return html`<!DOCTYPE html>
 <html lang="${t.htmlLang}">
@@ -173,10 +173,13 @@ export function layout({ title, description, path, env, body, hero = null, extra
       </form>
       <div class="nav-links">
         <a href="${lp(lang, '/')}">${t.navHome}</a>
+        <a href="${lp(lang, '/pricing')}">${lang === 'en' ? 'API Pricing' : '充值比价'}</a>
+        <a href="${lp(lang, '/verify')}">${lang === 'en' ? 'API Verify' : '模型验真'}</a>
         <a href="${lp(lang, '/calculator')}">${lang === 'en' ? 'Calculator' : 'Token 计算器'}</a>
         <a href="${lp(lang, '/local')}">${lang === 'en' ? 'Local AI' : '本地模型'}</a>
         <a href="${lp(lang, '/guides')}">${lang === 'en' ? 'Guides' : '使用指南'}</a>
         <a href="${lang === 'en' ? 'https://oktangle.com' : 'https://oktangle.com/zh'}" rel="noopener" target="_blank">${lang === 'en' ? 'Local Tools' : '本地隐私工具'}</a>
+        <a href="https://oktangle.com/fireworks/" rel="noopener" target="_blank">${lang === 'en' ? '✦ Fireworks' : '✦ 烟花视频'}</a>
         <a href="${lp(lang, '/about')}">${t.navAbout}</a>
         <a class="lang-switch" href="${lang === 'zh' ? '/en' + cleanPath + suffix : cleanPath + suffix}" hreflang="${lang === 'zh' ? 'en' : 'zh-CN'}">${t.switchLabel}</a>
       </div>
@@ -201,6 +204,8 @@ export function layout({ title, description, path, env, body, hero = null, extra
       <a href="${lp(lang, '/editorial-policy')}">${lang === 'en' ? 'Editorial policy' : '核查与更正'}</a>
       <a href="${lp(lang, '/contact')}">${lang === 'en' ? 'Contact' : '联系与纠错'}</a>
       <a href="${lang === 'en' ? 'https://oktangle.com' : 'https://oktangle.com/zh'}" rel="noopener" target="_blank">${lang === 'en' ? 'Oktangle Local Tools' : 'Oktangle 本地工具'}</a>
+      <a href="https://oktangle.com/fireworks/" rel="noopener" target="_blank">${lang === 'en' ? 'Holiday Firework Video' : '圣诞 & 2027 烟花视频'}</a>
+      <a href="https://vyagent.com" rel="noopener" target="_blank">VYAGENT</a>
       <a href="https://mcp.vyagent.com" rel="noopener" target="_blank">${lang === 'en' ? 'MCP Docs' : 'MCP 中文文档'}</a>
       <span class="right">${t.footerNote}</span>
     </div>
@@ -545,6 +550,7 @@ function oktangleCompanionBlock(category, lang = 'zh') {
       ? 'Need to prepare input photos or optimize AI-generated images without spending cloud credits?'
       : '生成图片前后需要去背景、精准压缩体积或格式转换？无需消耗云端积分，纯浏览器本地完成：'
     links = [
+      { href: 'https://oktangle.com/fireworks/', label: isEn ? '✦ Christmas & 2027 Firework Video Maker (1080p)' : '✦ 圣诞 & 2027 烟花祝福视频（本地 1080P）' },
       { href: `${prefix}/tools/background-remover`, label: isEn ? 'AI Background Remover (No Watermark)' : 'AI 本地抠图去背景（无水印）' },
       { href: `${prefix}/tools/image-compressor`, label: isEn ? 'Bulk Image Compressor (Exact KB / WebP)' : '图片批量精准压缩 / 转 WebP' },
       { href: `${prefix}/tools/image-converter`, label: isEn ? 'HEIC to JPG & EXIF Privacy Cleaner' : 'HEIC 转 JPG 与 EXIF 隐私抹除' },
@@ -569,6 +575,7 @@ function oktangleCompanionBlock(category, lang = 'zh') {
       { href: `${prefix}/tools/json-workbench`, label: isEn ? 'JSON Repair & Local JWT Decoder' : 'JSON 自动修复 / 本地 JWT 解码' },
       { href: `${prefix}/tools/pdf-markdown`, label: isEn ? 'Local PDF & OCR to Markdown' : '本地 PDF / 扫描件 OCR 转 Markdown' },
       { href: `${prefix}/agents`, label: isEn ? 'Free Remote MCP Server (/mcp)' : '免部署 Remote MCP 演练场' },
+      { href: 'https://oktangle.com/fireworks/', label: isEn ? '✦ Christmas & 2027 Firework Video Maker' : '✦ 圣诞 & 2027 烟花祝福视频' },
     ]
   }
   return html`<aside class="review-note" aria-label="${heading}">

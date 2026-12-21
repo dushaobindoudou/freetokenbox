@@ -6,7 +6,7 @@ import { layout } from './templates.js'
 import { siteUrl } from './content.js'
 import { lp } from './i18n.js'
 
-export const CALCULATOR_UPDATED = '2026-11-26'
+export const CALCULATOR_UPDATED = '2026-12-21'
 
 const CALC_CSS = `
 .calc-hero { padding: 6px 0 22px; max-width: 820px; }
@@ -36,6 +36,15 @@ const CALC_CSS = `
 .calc-article h2 { font-size: 20px; margin: 26px 0 12px; font-weight: 750; }
 .calc-article h2:first-child { margin-top: 0; }
 .calc-article p, .calc-article li { color: var(--text); line-height: 1.8; }
+.rt-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px 26px; margin: 28px 0 0; box-shadow: var(--shadow-card); }
+.rt-card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 750; }
+.rt-checks { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.rt-check { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg); font-size: 13px; cursor: pointer; user-select: none; }
+.rt-check input { accent-color: var(--accent); margin: 0; }
+.rt-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.rt-tab { font: 600 12.5px var(--font-mono); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); cursor: pointer; }
+.rt-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.rt-pre { margin: 0; background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font: 12.5px/1.6 var(--font-mono); color: var(--text); max-height: 360px; }
 @media (max-width: 860px) {
   .calc-grid { grid-template-columns: 1fr; }
   .calc-fields { grid-template-columns: 1fr; }
@@ -52,19 +61,21 @@ const WORKLOADS = {
 }
 
 export function calculateBudget({
-  sessions, turns, input, growth, output, retry, days, inputPrice, outputPrice,
+  sessions, turns, input, growth, output, retry, days, inputPrice, outputPrice, mcpServers = 0, mcpTokPerServer = 0,
 }) {
   const dailyRequests = sessions * turns * retry
-  const averageInput = input + (turns - 1) * growth / 2
+  const mcpFixedInput = Math.max(0, mcpServers || 0) * Math.max(0, mcpTokPerServer || 0)
+  const averageInput = input + mcpFixedInput + (turns - 1) * growth / 2
   const dailyInput = dailyRequests * averageInput
   const dailyOutput = dailyRequests * output
   const dailyTokens = dailyInput + dailyOutput
+  const dailyMcpTokens = dailyRequests * mcpFixedInput
   const monthlyCost = inputPrice === null || outputPrice === null
     ? null
     : days * (dailyInput * inputPrice + dailyOutput * outputPrice) / 1_000_000
 
   return {
-    dailyRequests, dailyInput, dailyOutput, dailyTokens,
+    dailyRequests, dailyInput, dailyOutput, dailyTokens, dailyMcpTokens,
     monthlyTokens: dailyTokens * days, monthlyCost,
   }
 }
@@ -75,7 +86,7 @@ function calculatorScript(lang) {
     const calculateBudget = ${calculateBudget.toString()};
     const get = id => document.getElementById(id);
     const fields = Object.fromEntries(Object.keys(workloads.chat).map(key => [key, get(key)]));
-    const optionalFields = ['inputPrice', 'outputPrice', 'requestCap', 'tokenCap'];
+    const optionalFields = ['inputPrice', 'outputPrice', 'requestCap', 'tokenCap', 'mcpServers', 'mcpTokPerServer'];
     const sample = get('cSample');
     const locale = ${JSON.stringify(lang === 'en' ? 'en-US' : 'zh-CN')};
     const isEn = locale === 'en-US';
@@ -112,9 +123,20 @@ function calculatorScript(lang) {
       get('calcInputStatus').textContent = invalid
         ? (isEn ? 'Enter a value within the displayed range in each workload field.' : '请根据字段下方的范围说明填写用量参数。')
         : '';
+      const mcpServersVal = get('mcpServers') ? (read(get('mcpServers'), 0) || 0) : 0;
+      const mcpTokVal = get('mcpTokPerServer') ? (read(get('mcpTokPerServer'), 0) || 0) : 0;
       const result = invalid ? null : calculateBudget({
         ...inputs, days, inputPrice: read(get('inputPrice')), outputPrice: read(get('outputPrice')),
+        mcpServers: mcpServersVal, mcpTokPerServer: mcpTokVal,
       });
+      if (get('mcpBloatStatus')) {
+        const fixedPerTurn = mcpServersVal * mcpTokVal;
+        get('mcpBloatStatus').textContent = fixedPerTurn > 0 && result
+          ? (isEn
+            ? 'MCP Schema overhead: +' + format.format(fixedPerTurn) + ' tokens/turn (+' + format.format(result.dailyMcpTokens) + '/day). Use --toolsets filtering or Prompt Caching.'
+            : 'MCP Schema 固定开销：每轮 +' + format.format(fixedPerTurn) + ' Token（每日额外 +' + format.format(result.dailyMcpTokens) + ' Token），建议开启 --toolsets 精简或 Prompt Caching。')
+          : '';
+      }
       for (const [id, key] of Object.entries({
         kDayTok: 'dailyTokens', kMonTok: 'monthlyTokens', kDayReq: 'dailyRequests',
         kDayIn: 'dailyInput', kDayOut: 'dailyOutput',
@@ -154,7 +176,7 @@ function calculatorScript(lang) {
         updateWorkload();
       });
     });
-    for (const field of [...Object.values(fields), ...optionalFields.map(get), get('activeDays')]) {
+    for (const field of [...Object.values(fields), ...optionalFields.map(get).filter(Boolean), get('activeDays')]) {
       field.addEventListener('input', updateWorkload);
     }
     sample.addEventListener('input', updateSample);
@@ -207,7 +229,10 @@ function renderCalculatorPage(lang, env) {
           ${numberField('output', t('每轮输出 Token', 'Output tokens per turn'), { max: 1_000_000, value: defaultValues.output })}
           ${numberField('retry', t('请求系数（1.1 = 多 10%）', 'Request multiplier (1.1 = 10% extra)'), { min: 1, max: 3, step: 0.01, value: defaultValues.retry })}
           ${numberField('activeDays', t('每月使用天数', 'Active days per month'), { min: 1, max: 31, value: 30 })}
+          ${numberField('mcpServers', t('接入 MCP Server 数量（可选）', 'Connected MCP Servers (optional)'), { min: 0, max: 50, value: 0 })}
+          ${numberField('mcpTokPerServer', t('每个 MCP 工具定义 Token（约 1200）', 'Schema tokens per MCP server (~1200)'), { min: 0, max: 20000, step: 100, value: 1200 })}
         </div>
+        <p id="mcpBloatStatus" class="calc-note" style="color:var(--accent-ink);font-weight:500" aria-live="polite"></p>
         <p class="calc-note">${t(
           '每日最多 100,000 次会话，每次 1–100 轮，单轮 Token 参数 0–1,000,000，请求系数 1–3，每月 1–31 天。后续增长包括随请求一同发送的新消息、历史回复和工具结果。用无状态单轮请求时，设为 1 轮。',
           'Use up to 100,000 sessions/day, 1–100 turns/session, 0–1,000,000 tokens per input, growth or output field, a 1–3 request multiplier and 1–31 active days. Include new messages, retained replies and tool results in growth. Use one turn for independent requests.',
@@ -319,11 +344,96 @@ function renderCalculatorPage(lang, env) {
         <li><a href="https://console.groq.com/docs/rate-limits">Groq Rate Limits</a></li>
         <li><a href="https://developers.cloudflare.com/workers-ai/platform/pricing/">Cloudflare Workers AI Pricing</a></li>
       </ul>
-      <p><a href="${lp(lang, '/guides/token-pricing-and-context-math')}">${t('查看 Token 计费与上下文示例', 'Read the token pricing and context guide')}</a> ·
+      <p><a href="${lp(lang, '/pricing')}">${t('前往大模型 API 充值比价中心 →', 'Compare official LLM API pricing & top-up →')}</a> ·
+        <a href="${lp(lang, '/guides/token-pricing-and-context-math')}">${t('查看 Token 计费与上下文示例', 'Read the token pricing and context guide')}</a> ·
         <a href="${lp(lang, '/local')}">${t('按硬件比较本地模型', 'Compare local models by hardware')}</a></p>
     </article>
 
+    <section class="rt-card" id="fallback-router" aria-labelledby="rt-h">
+      <h2 id="rt-h">${t('429 多源免费额度降级路由生成器', '429 Multi-Provider Free-Tier Fallback Router Generator')}</h2>
+      <p class="calc-note">${t(
+        '针对 2026 年 12 月 Groq 收紧至 100 RPD、OpenRouter 免费版 50 RPD 的现状，勾选你手头的免费/本地通道，一键生成遇到 HTTP 429 自动切换的配置代码（纯浏览器生成，不上传任何密钥）。',
+        'With Groq capped at 100 RPD and OpenRouter at 50 RPD on free accounts, select the providers you hold to generate a ready-to-paste HTTP 429 failover config locally.',
+      )}</p>
+      <div class="rt-checks" id="rtProviders">
+        <label class="rt-check"><input type="checkbox" value="gemini" checked /> Google AI Studio (Gemini Flash)</label>
+        <label class="rt-check"><input type="checkbox" value="openrouter" checked /> OpenRouter (:free)</label>
+        <label class="rt-check"><input type="checkbox" value="groq" checked /> Groq (10 RPM / 100 RPD)</label>
+        <label class="rt-check"><input type="checkbox" value="cloudflare" /> Cloudflare Workers AI (10K Neurons/d)</label>
+        <label class="rt-check"><input type="checkbox" value="sambanova" /> SambaNova (20 RPD)</label>
+        <label class="rt-check"><input type="checkbox" value="ollama" checked /> Local Ollama (qwen3.8:27b / gemma4)</label>
+      </div>
+      <div class="rt-tabs">
+        <button type="button" class="rt-tab" data-rt-fmt="litellm" aria-pressed="true">LiteLLM YAML</button>
+        <button type="button" class="rt-tab" data-rt-fmt="ts" aria-pressed="false">TypeScript (OpenAI SDK)</button>
+        <button type="button" class="rt-tab" data-rt-fmt="freeroute" aria-pressed="false">dsh-freeroute JSON</button>
+        <button type="button" id="rtCopy" class="btn btn-sm btn-quiet" style="margin-left:auto">${t('复制配置', 'Copy config')}</button>
+      </div>
+      <pre class="rt-pre"><code id="rtOut"></code></pre>
+    </section>
+
     <script id="quota-calculator-script">${raw(calculatorScript(lang))}</script>
+    <script id="fallback-router-script">${raw(`(function(){
+      var DEFS = {
+        gemini: { name: 'gemini-free', model: 'gemini/gemini-3.8-flash', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/', openaiModel: 'gemini-3.8-flash', envKey: 'GEMINI_API_KEY' },
+        openrouter: { name: 'openrouter-free', model: 'openrouter/meta-llama/llama-3.3-70b-instruct:free', baseUrl: 'https://openrouter.ai/api/v1', openaiModel: 'meta-llama/llama-3.3-70b-instruct:free', envKey: 'OPENROUTER_API_KEY' },
+        groq: { name: 'groq-free', model: 'groq/openai/gpt-oss-120b', baseUrl: 'https://api.groq.com/openai/v1', openaiModel: 'openai/gpt-oss-120b', envKey: 'GROQ_API_KEY' },
+        cloudflare: { name: 'cf-workers-ai', model: 'cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast', baseUrl: 'https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/ai/v1', openaiModel: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', envKey: 'CLOUDFLARE_API_TOKEN' },
+        sambanova: { name: 'sambanova-free', model: 'openai/Meta-Llama-3.3-70B-Instruct', baseUrl: 'https://api.sambanova.ai/v1', openaiModel: 'Meta-Llama-3.3-70B-Instruct', envKey: 'SAMBANOVA_API_KEY' },
+        ollama: { name: 'local-ollama', model: 'ollama/qwen3.8:27b', baseUrl: 'http://127.0.0.1:11434/v1', openaiModel: 'qwen3.8:27b', envKey: 'OLLAMA_API_KEY' }
+      };
+      var fmt = 'litellm';
+      var out = document.getElementById('rtOut');
+      var copyBtn = document.getElementById('rtCopy');
+      function selected() {
+        return Array.from(document.querySelectorAll('#rtProviders input:checked')).map(function(i){ return DEFS[i.value]; }).filter(Boolean);
+      }
+      function render() {
+        var list = selected();
+        if (!list.length) { out.textContent = '# Select at least one provider above'; return; }
+        if (fmt === 'litellm') {
+          var lines = ['model_list:'];
+          list.forEach(function(p){
+            lines.push('  - model_name: free-pool');
+            lines.push('    litellm_params:');
+            lines.push('      model: ' + p.model);
+            lines.push('      api_base: ' + p.baseUrl);
+            lines.push('      api_key: os.environ/' + p.envKey);
+          });
+          lines.push('router_settings:');
+          lines.push('  routing_strategy: simple-shuffle');
+          lines.push('  num_retries: 2');
+          lines.push('  allowed_fails: 1');
+          lines.push('  cooldown_time: 60');
+          out.textContent = lines.join('\\n');
+        } else if (fmt === 'ts') {
+          var arr = list.map(function(p){ return '  { name: "' + p.name + '", baseURL: "' + p.baseUrl + '", model: "' + p.openaiModel + '", apiKey: process.env.' + p.envKey + ' || "ollama" }'; }).join(',\\n');
+          out.textContent = 'import OpenAI from "openai";\\n\\nconst PROVIDERS = [\\n' + arr + '\\n];\\n\\nexport async function chatWithFallback(messages: OpenAI.ChatCompletionMessageParam[]) {\\n  for (const p of PROVIDERS) {\\n    try {\\n      const client = new OpenAI({ baseURL: p.baseURL, apiKey: p.apiKey });\\n      return await client.chat.completions.create({ model: p.model, messages });\\n    } catch (err: any) {\\n      if (err?.status === 429 || err?.status >= 500) continue;\\n      throw err;\\n    }\\n  }\\n  throw new Error("All free-tier providers exhausted (429). Check https://freetokenbox.com/pricing");\\n}';
+        } else {
+          out.textContent = JSON.stringify({
+            provider: 'dsh-freeroute',
+            failover_on: [429, 502, 503, 504],
+            cooldown_seconds: 60,
+            upstreams: list.map(function(p, idx){ return { priority: idx + 1, id: p.name, base_url: p.baseUrl, model: p.openaiModel, api_key_env: p.envKey }; })
+          }, null, 2);
+        }
+      }
+      document.querySelectorAll('#rtProviders input').forEach(function(el){ el.addEventListener('change', render); });
+      document.querySelectorAll('[data-rt-fmt]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          fmt = btn.getAttribute('data-rt-fmt');
+          document.querySelectorAll('[data-rt-fmt]').forEach(function(b){ b.setAttribute('aria-pressed', String(b === btn)); });
+          render();
+        });
+      });
+      copyBtn.addEventListener('click', function(){
+        if (navigator.clipboard) navigator.clipboard.writeText(out.textContent || '');
+        var prev = copyBtn.textContent;
+        copyBtn.textContent = document.documentElement.lang === 'en' ? 'Copied!' : '已复制';
+        setTimeout(function(){ copyBtn.textContent = prev; }, 1500);
+      });
+      render();
+    })();`)}</script>
   `
   return layout({
     title: name + ' · FreeTokenBox',

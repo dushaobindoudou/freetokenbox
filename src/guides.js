@@ -1,8 +1,22 @@
 // Original editorial guides for AI developers and creators.
 // Each guide carries an explicit publication/review date and actionable engineering guidance.
-export const CONTENT_DATE = '2026-12-17'
+export const CONTENT_DATE = '2026-12-21'
 
 export const CHANGELOG_ENTRIES = [
+  {
+    date: '2026-12-21',
+    tag: { zh: '充值比价 & 限额变动', en: 'Pricing Hub & Quota Alert' },
+    zh: {
+      title: '上线「大模型 API 充值比价中心」；同步 Groq 12-14 收紧至 100 RPD、MCP 膨胀估算与 429 降级路由生成器',
+      summary: '新增 /pricing 双语官方 API 充值比价（支持人民币/美元切换、缓存命中率、Batch 五折与 DeepSeek 峰谷半价）；复核 Groq、Google AI Studio、OpenRouter、Cerebras 及 100milionseek 活动回落；本地模型库扩充至 32 款（新增 Qwen 3.8 27B / Gemma 4 31B / GLM-5.3 Flash）。',
+      href: '/pricing',
+    },
+    en: {
+      title: 'Launched LLM API Pricing & Top-Up Comparison; logged Groq’s Dec 14 100 RPD cut, MCP schema bloat calc & 429 router generator',
+      summary: 'Added /en/pricing comparing official direct & aggregator API rates (USD/CNY, cache hit rate, Batch 50% off, DeepSeek off-peak); rechecked Groq, Gemini, OpenRouter, Cerebras & 100milionseek; expanded Local AI picker to 32 open-weight models.',
+      href: '/en/pricing',
+    },
+  },
   {
     date: '2026-12-17',
     tag: { zh: '2027 横评与架构更新', en: '2027 Benchmark & Architecture' },

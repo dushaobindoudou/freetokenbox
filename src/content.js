@@ -940,7 +940,7 @@ export const SEED_TOKENS = [
   {
     name: '100milionseek：邮箱领 API Key，每天 1 亿 Token（分时段放号）',
     slug: '100milionseek-free-api',
-    description: '第三方推理中转，邮箱加人机验证领取 OpenAI 兼容 Key，基础每账号每天 1 亿 Token（00:00 UTC 重置）；1T 里程碑活动至 2026-12-03 提升至 5 亿/天，当前每小时限 200 个免费注册名额。',
+    description: '第三方推理中转，邮箱加人机验证领取 OpenAI 兼容 Key，基础每账号每天 1 亿 Token（00:00 UTC 重置）；此前 1T 里程碑 5 亿/天活动已于 2026-12-03 结束并回落至基础额度。',
     provider: '100milionseek',
     url: 'https://100milionseek.top',
     category: 'free-api',
