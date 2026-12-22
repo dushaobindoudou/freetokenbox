@@ -1,8 +1,22 @@
 // Original editorial guides for AI developers and creators.
 // Each guide carries an explicit publication/review date and actionable engineering guidance.
-export const CONTENT_DATE = '2026-12-21'
+export const CONTENT_DATE = '2026-12-22'
 
 export const CHANGELOG_ENTRIES = [
+  {
+    date: '2026-12-22',
+    tag: { zh: '迁移指南 & 行业动态', en: 'Migration Guide' },
+    zh: {
+      title: '发布 2026 年底「DeClaude」迁移实战指南：官方按量 API + OpenCode 多模型路由 + 本地模型替代方案',
+      summary: '针对 2026 年 12 月开发者普遍反馈的 Claude Max/OAuth 第三方客户端风控与 5 小时滚动限流痛点，提供零封号风险的官方 API 成本测算、429 多厂商降级配置与本地模型平替路径。',
+      href: '/guides/de-claude-migration-opencode-api-alternatives-2027',
+    },
+    en: {
+      title: 'Published Dec 2026 DeClaude Migration Guide: Official Pay-As-You-Go APIs, OpenCode Routing & Local Weights',
+      summary: 'Breaks down the real cost math of replacing $100–$200/mo consumer OAuth plans with official multi-provider APIs (Gemini, DeepSeek, OpenAI, OpenRouter, Kimi/GLM/MiniMax) and local Ollama fallback.',
+      href: '/en/guides/de-claude-migration-opencode-api-alternatives-2027',
+    },
+  },
   {
     date: '2026-12-21',
     tag: { zh: '充值比价 & 限额变动', en: 'Pricing Hub & Quota Alert' },
@@ -1135,6 +1149,75 @@ Start with your uncached baseline in the [AI Token & Free Quota Calculator](/en/
 
 ## 3. Pre-Launch Checklist
 Model your first 1,000 users inside the [AI Token & Free Quota Calculator](/en/calculator) and review our [429 Rate Limits & Budget Guardrails Guide](/en/guides/rate-limits-and-budget) before posting to Show HN or Product Hunt.`,
+    },
+  },
+  {
+    slug: 'de-claude-migration-opencode-api-alternatives-2027',
+    date: '2026-12-22',
+    category: 'architecture',
+    zh: {
+      title: '2026 年底「DeClaude」迁移实战：离开 $100–$200 订阅风波，用官方 API + OpenCode + 本地模型稳跑编程 Agent',
+      description: '针对 2026 年 12 月 Anthropic 加强第三方 OAuth 客户端（OpenClaw/OpenCode）风控、5 小时限流与研究限制引发的迁移潮，给出 0 封号风险的官方 API 成本核算、多模型路由配置与聊天记录本地备份方法。',
+      content: `2026 年 12 月中下旬，海外开发者社区（Reddit r/ClaudeAI 与 Hacker News）爆发了被称为 **“DeClaude”** 的迁移讨论热潮：一边是消费级 Pro/Max/Ultra 订阅接入第三方 OAuth 编程外壳（如 OpenClaw / OpenCode）触发严格风控与封号，另一边是 5 小时滚动限额与 12 月 18 日公布的新一代模型研究类提问限制，让不少重度编程用户决定把主力工作流彻底从单一厂商解耦。
+
+如果你正打算把 **$100–$200/月** 的重度订阅切换成更可控、零封号风险的**官方按量 API + 本地模型组合**，下面是一份经过工程核算的 15 分钟无痛迁移清单。
+
+## 1. 先算清真账：$200/月订阅 vs 官方按量 API（含缓存与峰谷）
+
+很多开发者直觉认为“官方 API 按 Token 付钱肯定比 $100/$200 订阅贵”，但在启用 **Prompt Caching（50%–90% 折扣）+ 任务分级路由** 后，绝大多数个人开发者月账单反而低 60%–85%：
+
+| 工作流层级 | 推荐替代主力（官方 API Key，0 OAuth 封号风险） | 适用场景 | 估算月成本（中等重度） |
+|---|---|---|---|
+| **架构设计 & 复杂 Debug（20% 轮次）** | OpenAI Codex / Gemini 4 / Claude 官方 Console API | 高难度重构、跨文件排错 | $12 – $35 |
+| **日常编码 & 测试循环（60% 轮次）** | DeepSeek V3/R1（缓存 + 夜间半价）、Gemini Flash、Kimi / GLM / MiniMax、OpenRouter | 补丁编写、单测、文档、脚本 | $3 – $15 |
+| **私密代码 / 离线无限循环（20% 轮次）** | Ollama 本地开源权重（\`qwen3-coder:30b\` / \`devstral:24b\` / \`gemma4\`） | 涉密仓库、高频 lint/重构 | **$0** |
+| **合计** | **多厂商官方 API + 本地混合栈** | **无 5 小时窗口锁死、无 OAuth 封号** | **$15 – $50 / 月** |
+
+直接打开 [大模型 API 充值比价中心](/pricing)，输入你的月均输入/输出百万 Token 与 Prompt Caching 命中率，即可按美元/人民币实时对照 19 条官方渠道的真实月费。
+
+## 2. 零封号红线：彻底放弃消费端 OAuth，改走官方 Key + 429 自动降级
+
+1. **永远只用厂商官方 Console 签发的 API Key**（或在聚合平台如 OpenRouter / 硅基流动直接走标准 \`Authorization: Bearer\`），绝不再用任何消费端网页 Cookie 或 OAuth 逆向代理。
+2. **用 LiteLLM / OpenCode 配置 3 级自动切换**：把日常主力指向高性价比官方 API，把免费层（Google AI Studio / OpenRouter \`:free\`）和本地 Ollama 挂在 Fallback 队列，遇到 429 或上游波动自动无缝切走。你可以直接在 [Token 估算与 429 路由生成器](/calculator) 一键导出可直接运行的 LiteLLM YAML 与 TypeScript SDK 代码。
+3. **担心第三方中转站“偷换弱模型降智”？** 在把 Key 写入 IDE 之前，先用 [浏览器本地 API 验真与模型指纹检测](/verify) 测一遍真实返回模型 ID、Tool Calling 透传与行为分布（Key 全程留在本地浏览器内存，绝不上传服务端）。
+
+## 3. 退订前的最后一步：100% 本地备份你的历史对话
+
+取消订阅或担心账号风控前，建议先把重要长对话与技术方案导出成干净的离线文档。你可以把 Markdown 对话记录直接贴进零上传工具 [Oktangle ChatGPT/Claude 转 Word (.docx)](https://oktangle.com/zh/chatgpt-to-word) 或本地归档，避免历史知识资产丢失。
+
+最后，按你的 Mac / GPU 显存去 [本地开源模型选型器](/local) 挑一款 16GB–64GB 常驻代码模型，把“被单一厂商限流或封号”的风险永久降到零。`,
+    },
+    en: {
+      title: 'DeClaude Migration Guide (Dec 2026): Replacing $100–$200 Consumer Plans With Official APIs & Local Models',
+      description: 'An objective engineering migration guide for developers leaving Claude Max/OAuth third-party harnesses in Dec 2026: real API cost math, zero-ban multi-provider fallback routing, downgrade verification, and local Ollama sizing.',
+      content: `In late December 2026, a wave of developers on Reddit (r/ClaudeAI, r/LocalLLaMA) and Hacker News rallied around **“DeClaude”** after three converging friction points: stricter enforcement against third-party OAuth CLI harnesses (like OpenClaw and OpenCode) on $100–$200/month consumer tiers, rolling 5-hour session cap fatigue, and the December 18 announcement restricting certain LLM research topics on upcoming frontier releases.
+
+Whether you are migrating fully or simply removing single-vendor lock-in from your coding stack, here is a clean, **100% ToS-compliant** engineering playbook to move from consumer subscriptions to official APIs + local open weights in 15 minutes.
+
+## 1. Real Cost Math: $200/mo Consumer Tier vs. Official Multi-Provider APIs
+
+Developers often assume pay-as-you-go APIs cost more than a $100–$200/month plan. Once you combine **Prompt Caching (50%–90% cached-input discounts)** with task-based model routing, most solo builders cut monthly spend by **60%–85%** while eliminating OAuth ban risk:
+
+| Workload Tier | Recommended Official API / Local Stack | Ideal Tasks | Est. Monthly Cost |
+|---|---|---|---|
+| **Architecture & Hard Debugging (20%)** | OpenAI Codex / Google Gemini / Official Anthropic Console API | Multi-file refactors, tricky root-cause bugs | $12 – $35 |
+| **Daily Coding & Test Loops (60%)** | DeepSeek V3/R1 (prompt cache + off-peak 50%), Gemini Flash, OpenRouter, Kimi / GLM / MiniMax | Feature patches, unit tests, docs, boilerplate | $3 – $15 |
+| **Private Repos & Unlimited Loops (20%)** | Local Ollama open weights (\`qwen3-coder:30b\`, \`devstral:24b\`, \`gemma4\`) | Confidential client code, lint/test loops | **$0** |
+| **Combined Hybrid Stack** | **Official API Keys + Local Fallback** | **Zero 5-hour lockouts, zero OAuth suspension risk** | **$15 – $50 / month** |
+
+Run your exact token volume, prompt-cache hit rate, and batch discounts in our live [LLM API Pricing Comparator](/en/pricing) (19 official channels, updated Dec 2026).
+
+## 2. Three Engineering Rules for a Ban-Proof Coding Setup
+
+1. **Use Official API Keys Only**: Never pipe consumer web sessions or OAuth tokens into third-party agent harnesses. Route OpenCode, Cline, Aider, or custom MCP agents strictly through official console API keys or sanctioned OpenAI-compatible aggregators like OpenRouter.
+2. **Generate a 3-Tier 429 Fallback Router**: Pair a low-cost primary API with free/backup providers (Google AI Studio, OpenRouter \`:free\`) and a local Ollama endpoint so rate limits never stall your workflow. Generate copy-paste **LiteLLM YAML** or **TypeScript SDK** fallback configs directly in our [AI Token Calculator & 429 Router Generator](/en/calculator).
+3. **Verify Suspected Third-Party Relays Locally**: If you test budget API resellers, run them through our 100% browser-local [LLM API Model Fingerprint & Downgrade Inspector](/en/verify) to check model ID mismatches, tool-calling passthrough, and usage inflation—your API key never leaves your browser.
+
+## 3. Back Up Important Chats Locally Before Canceling
+
+Before downgrading or canceling any consumer AI plan, export key technical threads locally. You can convert saved Claude or ChatGPT Markdown threads into clean, shareable Word documents with zero server uploads using [Oktangle Markdown to Word (.docx)](https://oktangle.com/chatgpt-to-word).
+
+Finally, match your 16GB–64GB laptop or workstation GPU in the [Local AI Model Picker](/en/local) so your core coding loop stays unthrottled regardless of cloud policy shifts.`,
     },
   },
 ]
