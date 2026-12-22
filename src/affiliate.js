@@ -11,10 +11,14 @@
 //   - OpenRouter 返佣: https://openrouter.ai/settings (Referral)
 // ---------------------------------------------------------------
 export const AFFILIATE = {
-  // 1) CJ / ShareASale 等「按域名整体替换」的商家推广链接
+  // 1) 通用按域名整体替换（CJ / ShareASale / Impact / 独立联盟商家推广链接）
   //    格式：'目标域名' -> '推广链接'
-  //    例：{ 'openrouter.ai': 'https://www.tkqlhce.com/click-123456-789012' }
-  //    （在 CJ / ShareASale 后台生成商家专属推广链接后，把目标域名对应的链接填进来）
+  //    高佣优先推荐：
+  //      - 'shopify.com': Shopify Partner 联盟（最高 $150/单）
+  //      - 'digitalocean.com': DigitalOcean 联盟（$25–$200/单）
+  //      - 'vultr.com': Vultr 开发者云返佣（最高 $100/单）
+  //      - 'runpod.io': RunPod GPU 云算力返佣（适合本地开源大模型/租卡用户）
+  //      - 'siliconflow.cn': 硅基流动邀请返佣链接
   rewrite: {},
 
   // 2) Amazon Associates 跟踪 ID（形如 'xxx-20'）
