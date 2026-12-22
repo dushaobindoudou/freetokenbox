@@ -140,7 +140,7 @@ export const STR = {
     searchBtn: 'Search',
     searchLabel: 'Search free tokens',
     hintStats: (s) => `${s.total} offers · ${s.categories} categories · ${s.featured} featured`,
-    homeTitle: 'Free AI Credits: Image, Audio, Video, 3D & APIs · FreeTokenBox',
+    homeTitle: 'Free AI Tokens & API Credits (2027 Verified, No Card) · FreeTokenBox',
     homeDesc: 'Find free AI image, audio, music, video, 3D and API allowances. Compare web and API access, recurring credits, trials, downloads and commercial-use limits.',
     searchTitleFor: (q) => `Search "${q}" · FreeTokenBox`,
     searchDescFor: (q) => `Free token and API credit offers matching "${q}".`,

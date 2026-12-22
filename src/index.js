@@ -299,6 +299,7 @@ for (const lang of ['zh', 'en']) {
   })
 }
 app.get('/ads.txt', c => c.text('google.com, pub-1530405841616000, DIRECT, f08c47fec0942fa0\n'))
+app.get('/a7f3c9d1e4b82056f1c3a9d7e2b40861.txt', c => c.text('a7f3c9d1e4b82056f1c3a9d7e2b40861\n'))
 
 // ---------- 品牌标识（logo.svg，ai-plugin.json 引用；内嵌明暗自适应） ----------
 app.get('/og.png', c => new Response(Uint8Array.from(atob(OG_IMAGE_BASE64), ch => ch.charCodeAt(0)), { headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'} }))

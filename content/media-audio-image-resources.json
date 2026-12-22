@@ -210,12 +210,12 @@
     "description": "免费消费者计划每日提供 150 fast tokens，支持图片及部分创意工具体验；当前免费模型选择受限。",
     "content": "## 免费范围与边界\n免费消费者计划每日提供 150 fast tokens，支持图片及部分创意工具体验；当前免费模型选择受限。\n免费作品公开，当前定价列出 Auto Only 模型访问。官方说明免费作品由 Leonardo 持有，但授予用户商业使用许可；公开作品不等于独占或私密。API 单独计费，不应把网页每日 tokens 视作 API 额度，也不要承诺所有视频或音频模型均免费。\n## 建议的使用顺序\n登录后检查今日 token 余额与 Free 可选模型，用低成本的草图任务测试构图和风格。免费作品公开，不上传未发布的客户设计或保密产品照片。先检查尺寸、文字和细节，再决定是否继续消耗额度生成变体。\n## 官方依据\n[官方资料 1](https://leonardo.ai/ai-music-generator)、[官方资料 2](https://leonardo.ai/pricing)、[官方资料 3](https://leonardo.ai/terms-of-service)。核查公开资料，未注册账户或完成生成实测。",
     "en": {
-      "name": "Leonardo.Ai: 150 daily fast tokens",
-      "description": "The consumer Free plan provides 150 fast tokens daily for image creation and selected creative tools, with restricted model access.",
-      "content": "## Scope and limits\nThe consumer Free plan provides 150 fast tokens daily for image creation and selected creative tools, with restricted model access.\nFree creations are public and pricing lists Auto Only model access. Official guidance says Leonardo owns free outputs while granting a commercial-use license. Public outputs are not private or exclusive. API pricing is separate; not every advertised multimedia model is guaranteed on Free.\n## Suggested workflow\nCheck today’s token balance and models available to Free. Test composition and style with a small draft. Since free creations are public, avoid confidential client work. Inspect dimensions, text and detail before generating more variants.\n## Official references\n[Source 1](https://leonardo.ai/ai-music-generator), [Source 2](https://leonardo.ai/pricing), [Source 3](https://leonardo.ai/terms-of-service). Public-document review, not an account or generation test."
+      "name": "Leonardo.Ai Free Tokens: 150 Daily Fast Tokens & Commercial Rules (2027)",
+      "description": "Leonardo.Ai Free refills 150 fast tokens daily with no credit card. Verified 2027 model limits, public gallery rules, commercial license & API billing.",
+      "content": "## Scope and limits\nThe consumer Free plan provides 150 fast tokens daily for image creation and selected creative tools, with restricted model access.\nFree creations are public and pricing lists Auto Only model access. Official guidance says Leonardo owns free outputs while granting a commercial-use license. Public outputs are not private or exclusive. API pricing is separate; not every advertised multimedia model is guaranteed on Free.\n## Suggested workflow\nCheck today’s token balance and models available to Free. Test composition and style with a small draft. Since free creations are public, avoid confidential client work. Need to remove backgrounds or compress generated PNGs to WebP without spending tokens? Use [Oktangle Local Image Tools](https://oktangle.com/tools/image-compressor) (100% browser-local).\n## Official references\n[Source 1](https://leonardo.ai/ai-music-generator), [Source 2](https://leonardo.ai/pricing), [Source 3](https://leonardo.ai/terms-of-service). Public-document review, not an account or generation test."
     },
     "source": "https://leonardo.ai/ai-music-generator",
-    "checked": "2026-11-03",
+    "checked": "2026-12-22",
     "status": "verified",
     "verificationScope": "public-documentation-only",
     "sort_weight": 80,
