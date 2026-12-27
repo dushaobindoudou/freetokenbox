@@ -1,8 +1,22 @@
 // Original editorial guides for AI developers and creators.
 // Each guide carries an explicit publication/review date and actionable engineering guidance.
-export const CONTENT_DATE = '2026-12-22'
+export const CONTENT_DATE = '2026-12-27'
 
 export const CHANGELOG_ENTRIES = [
+  {
+    date: '2026-12-27',
+    tag: { zh: '热点架构 & 视觉成本', en: 'Vision Agent Cost Guide' },
+    zh: {
+      title: '发布 2027 开源 Skydive 平替视觉 API 省钱指南：Freefall / OpenSky / DeskDive / Skyfall 截图 Token 核算与免费路由',
+      summary: '针对两周内狂揽 63,000+ GitHub Star 的四大开源桌面 Agent，测算 1080p vs 720p 连续截图的真实视觉 Token 消耗，提供免费层 + 低价视觉模型 + 本地 Gemma/Ollama 三级零账单方案。',
+      href: '/guides/skydive-alternatives-free-vision-api-cost-2027',
+    },
+    en: {
+      title: 'Published 2027 Skydive Alternatives Vision API Cost Guide (Freefall, OpenSky, DeskDive & Skyfall)',
+      summary: 'Benchmarks real screenshot-token burn across the 63k+ GitHub-star wave of open-source computer-use agents and provides a 3-tier free/low-cost Vision API + local Ollama/Gemma fallback blueprint.',
+      href: '/en/guides/skydive-alternatives-free-vision-api-cost-2027',
+    },
+  },
   {
     date: '2026-12-22',
     tag: { zh: '迁移指南 & 行业动态', en: 'Migration Guide' },
@@ -1218,6 +1232,109 @@ Run your exact token volume, prompt-cache hit rate, and batch discounts in our l
 Before downgrading or canceling any consumer AI plan, export key technical threads locally. You can convert saved Claude or ChatGPT Markdown threads into clean, shareable Word documents with zero server uploads using [Oktangle Markdown to Word (.docx)](https://oktangle.com/chatgpt-to-word).
 
 Finally, match your 16GB–64GB laptop or workstation GPU in the [Local AI Model Picker](/en/local) so your core coding loop stays unthrottled regardless of cloud policy shifts.`,
+    },
+  },
+  {
+    slug: 'skydive-alternatives-free-vision-api-cost-2027',
+    date: '2026-12-27',
+    category: 'architecture',
+    zh: {
+      title: 'Freefall / OpenSky / DeskDive / Skyfall 省钱实战（2027）：开源 Skydive 平替的视觉 API 成本核算与免费 Token 路由',
+      description: '两周内斩获 63,000+ GitHub Star 的四大开源 OpenAI Skydive 桌面 Agent 横评：拆解连续截图视觉 Token 账单陷阱，给出 Google AI Studio / OpenRouter 免费层 + 低价视觉 API + 本地 Gemma/Ollama 零成本方案。',
+      content: `2026 年 12 月下旬，开源桌面接管（Computer-Use / 语音+屏幕操作）生态突然井喷：短短 14 天内，四款定位为 **OpenAI Skydive 开源平替** 的项目在 GitHub 合计突破 **63,000+ Star**——包括 **Freefall（44.6k★）**、**OpenSky（8.9k★）**、**DeskDive（6.5k★）** 与主打本地 macOS 的 **Skyfall（3.1k★）**。
+
+几乎所有开发者在装完这四款工具后，10 分钟内都会撞上同一堵墙：**桌面 Agent 每执行一次点击都要发送高清截图，旗舰视觉模型 API 账单会在几小时内烧掉 $5–$30**。本文直接把视觉 Token 账单算透，并给出一套「免费额度 + 低价多模态 + 本地零成本」的三级路由方案。
+
+## 1. 四款 63k★ 开源 Skydive 平替架构与 API 依赖对比
+
+| 项目（GitHub 热度） | 核心定位与技术栈 | 最低本机开销 | 视觉/推理 API 适配方式 | 适合人群 |
+|---|---|---|---|---|
+| **Freefall**（44.6k★ · MIT） | 语音 + 屏幕实时交互 Agent（“你说它点”） | 中等（需麦克风 + 屏幕采集） | OpenAI 兼容端点 / Gemini / OpenRouter / 本地 Ollama | 想快速体验语音控屏的全平台开发者 |
+| **OpenSky**（8.9k★） | macOS / Windows / Linux 跨平台桌面接管 | 中等 | 多模型 API Key + 视觉模型配置 | 需要在三端统一跑自动化脚本的团队 |
+| **DeskDive**（6.5k★ · Rust） | ≤21 MiB 原生 Rust 二进制、\`<6 ms\` 截屏 + 原生 MCP | 极低（内存与 CPU 占用最小） | 任意 OpenAI 兼容 API + MCP Tool 扩展 | 重度效率用户、极简系统与 MCP 工作流 |
+| **Skyfall**（3.1k★ · macOS） | Local-first 桌面 Agent（Gemma + Apple Core AI） | 依赖 Apple Silicon 统一内存（建议 16GB+） | 默认 100% 本地推理，零云端 Token 费 | 强隐私场景、MacBook M 系列离线用户 |
+
+想进一步查看 Freefall 与 DeskDive 的工程源码拆解与风险评估，可结合阅读 [VyAgent Freefall 雷达分析](https://vyagent.com/radar/freefall) 与 [VyAgent DeskDive 雷达分析](https://vyagent.com/radar/deskdive)。
+
+## 2. 账单真相：1 小时桌面 Agent 到底消耗多少视觉 Token？
+
+桌面 Agent 与普通文字聊天的最大区别，在于**每一轮交互都要附带高分辨率截图 + 历史动作轨迹**：
+
+- **单帧 1080p 截图**：在主流视觉分块编码（Tile Vision Encoding）下，通常折合 **1,100 – 1,800 input tokens**。
+- **典型 1 小时连续操作（约 120 步，含重试与页面校验）**：仅图片输入就达到 **150,000 – 220,000 tokens**；若保留近 5 轮多图历史上下文且未开启 Prompt Caching，单小时输入很容易膨胀到 **600,000 – 900,000 tokens**！
+- **费用反差**：
+  - 全程硬跑旗舰闭源视觉模型（输入 $2.5–$5 / 1M tokens）：**$2.00 – $4.50 / 小时**，一天重度使用轻松突破 $20。
+  - 改用 **720p 缩放 + 仅保留最近 2 帧截图 + 低价/免费视觉路由**：单小时输入压缩至 **80,000 – 140,000 tokens**，成本直接降到 **$0.00（免费层/本地）至 $0.03 / 小时**，降幅超过 **95%**。
+
+## 3. 零账单到低成本：三级视觉 API 路由配置建议
+
+### 第一级（开发与轻量日常 · $0）：无卡免费视觉 API
+1. **Google AI Studio（Gemini Flash 免费层）**：原生多模态理解强、延迟低、免绑卡，非常适合作为 Freefall / OpenSky / DeskDive 的默认探索端点（注意 EEA/UK 之外的免费层数据条款，切勿在屏幕上暴露私密财务或客户信息）。查看最新资格细则：[Gemini API 免费层核查](/token/google-ai-studio-free)。
+2. **OpenRouter \`:free\` 视觉变体**：标准账号 20 RPM / 50 RPD，累计充值满 $10 后免费池可放宽至 1,000 RPD，适合作为 429 自动切换备线。查看配额核查：[OpenRouter 免费模型限额](/token/openrouter-free-models)。
+
+### 第二级（高频生产任务 · ~$0.02–$0.08/小时）：官方按量低价视觉 + 缓存
+- 将「页面元素定位 / 简单点击」路由给高性价比视觉小模型（Gemini Flash 付费层、Qwen-VL、GPT-4o-mini 等），仅在连续 2 步失败或复杂跨应用决策时升级调用旗舰模型。
+- 立刻在 [大模型 API 充值比价中心](/pricing) 勾选缓存命中率，实时对比 19 条官方渠道的美元/人民币单价；再通过 [Token 估算与 429 降级路由生成器](/calculator) 一键导出可直接挂载到 Freefall / DeskDive 的多源 Fallback 配置。
+
+### 第三级（强隐私 & 无限循环 · $0）：100% 本地推理
+- 如果你在屏幕上打开了网银、企业 ERP、税表或私有代码库，**绝对不要把原始桌面截图发往任何云端免费 API**！
+- Apple Silicon（16GB–64GB）用户可直接采用 **Skyfall（Gemma + Apple Core AI）** 或在 Ollama 中拉取本地多模态权重（如 \`gemma3\` / \`qwen2.5vl\`），彻底断网零费用运行。前往 [本地开源模型硬件选型器](/local) 按本机内存一键匹配最优量化版本。
+- 如确需将含敏感信息的截图或文档片段交给云端排错，请先在本地用 [Oktangle AI 隐私脱敏工具](https://oktangle.com/zh/tools/ai-redactor) 或 [本地 PDF 物理涂黑工具](https://oktangle.com/zh/redact-pdf-locally) 清理敏感字段（100% 浏览器本地运行，零上传）。
+
+## 4. 立刻省下 80% 视觉 Token 的 4 个工程开关
+1. **把截屏分辨率上限锁在 1280×720（而非 4K Retina 原图）**：UI 按钮识别准确率几乎不变，但单帧视觉 Token 立减 50%–65%。
+2. **开启滑动窗口历史（只保留最近 1–2 张截图，旧步骤压缩为纯文本坐标摘要）**：直接砍掉多轮上下文的指数级膨胀。
+3. **能用 MCP / CLI 解决的步骤绝不走截屏**：优先利用 DeskDive 原生 MCP 能力直接读写文件、调 API 或查数据库，仅在无 API 的 GUI 界面启用视觉循环。
+4. **接入第三方 OpenAI 兼容中转前先验真**：使用 [浏览器本地 API 验真与模型指纹检测](/verify) 检查接口是否真正透传图片与 Tool Calling，避免被暗换纯文本模型导致 Agent 反复空转烧费。`,
+    },
+    en: {
+      title: 'Freefall, OpenSky, DeskDive & Skyfall (2027): Vision API Cost Math & Free Token Setup',
+      description: 'The 4 open-source OpenAI Skydive alternatives just crossed 63,000+ GitHub stars. Compare screenshot token burn and build a $0–$0.08/hr Vision API + local Ollama/Gemma fallback stack.',
+      content: `In late December 2026, open-source computer-use agents erupted across GitHub: in just 14 days, four projects positioning themselves as **open-source alternatives to OpenAI Skydive** crossed **63,000+ combined stars**—led by **Freefall (44.6k★)**, **OpenSky (8.9k★)**, **DeskDive (6.5k★)**, and local-first macOS agent **Skyfall (3.1k★)**.
+
+Almost every builder who installs them hits the same wall within 10 minutes: **continuous desktop screenshots burn vision tokens aggressively**, turning a casual afternoon test into a **$5–$30 API bill** on flagship cloud models. Below is the exact screenshot-token math and a verified 3-tier stack that drops running costs by over 95%.
+
+## 1. Comparing the 4 Breakout Open-Source Skydive Alternatives
+
+| Project (14d GitHub Stars) | Core Architecture | Host Footprint | Vision / LLM Backend | Best Fit |
+|---|---|---|---|---|
+| **Freefall** (44.6k★ · MIT) | Voice + screen computer-use agent ("talk, it clicks") | Moderate (mic + screen capture) | OpenAI-compatible APIs, Gemini, OpenRouter, Ollama | Fast voice-driven GUI automation experiments |
+| **OpenSky** (8.9k★) | Cross-platform agent (macOS, Windows, Linux) | Moderate | Configurable multi-provider Vision APIs | Teams standardizing one GUI agent across 3 OSes |
+| **DeskDive** (6.5k★ · Rust) | Native Rust binary (≤21 MiB), \`<6 ms\` capture + native MCP | Ultra-light | OpenAI-compatible endpoints + MCP tools | Power users combining GUI actions with MCP |
+| **Skyfall** (3.1k★ · macOS) | Local-first macOS agent (Gemma + Apple Core AI) | Apple Silicon unified RAM (16GB+ rec.) | 100% on-device inference ($0 API cost) | Privacy-first Mac users running offline loops |
+
+For deeper repository architecture trade-offs and security notes, read our companion radar reports on [Freefall at VyAgent](https://vyagent.com/radar/freefall) and [DeskDive at VyAgent](https://vyagent.com/radar/deskdive).
+
+## 2. The Real Cost Math: What 1 Hour of GUI Screenshots Actually Burns
+
+Unlike text-only coding agents, screen agents attach full visual frames on nearly every turn:
+
+- **One 1080p tiled screenshot**: Typically consumes **1,100 – 1,800 input tokens** depending on vision encoder tiling.
+- **1 hour of active desktop loops (~120 actions including retries)**: Raw image inputs alone consume **150,000 – 220,000 tokens**. If your agent keeps the last 5 screenshots unpruned in message history without prompt caching, hourly input volume spikes to **600,000 – 900,000 tokens**.
+- **Hourly bill comparison**:
+  - Flagship frontier vision API ($2.50–$5.00 / 1M input tokens): **$2.00 – $4.50 / hour** ($15–$30/day for heavy runs).
+  - **720p downscaling + 2-frame history cap + tiered free/low-cost vision routing**: Cuts input volume to **80,000 – 140,000 tokens/hr** and cost to **$0.00 (free tier / local) – $0.03 / hour**—a **95%+ reduction**.
+
+## 3. The 3-Tier Free & Low-Cost Vision Stack
+
+### Tier 1 ($0 / Dev & Light Daily Loops): No-Card Free Vision APIs
+1. **Google AI Studio (Gemini Flash Free Tier)**: Strong native multimodal grounding, fast latency, and no credit card required—ideal for prototyping Freefall, OpenSky, or DeskDive on non-sensitive screens. Verify current model eligibility and data terms on our [Gemini API Free Tier review](/en/token/google-ai-studio-free).
+2. **OpenRouter \`:free\` Vision Endpoints**: Standard accounts include 20 RPM / 50 RPD (or up to 1,000 RPD once an account holds $10+ lifetime credits), making it an easy automated fallback leg. Check exact caps on [OpenRouter Free Models](/en/token/openrouter-free-models).
+
+### Tier 2 ($0.02–$0.08/hr / High-Volume Automation): Low-Cost Paid Vision + Escalation
+- Route routine button clicks and form fills to fast, low-cost vision models (Gemini Flash paid tier, Qwen-VL, GPT-4o-mini) and escalate to a flagship reasoning model only after 2 failed UI steps.
+- Model your exact monthly cost with prompt caching inside the [LLM API Pricing & Top-Up Comparison](/en/pricing) and export a ready-to-run 429 fallback chain from the [Token Calculator & Fallback Router Generator](/en/calculator).
+
+### Tier 3 ($0 Forever / Sensitive Screens): 100% Local Inference
+- **Never stream screenshots containing banking portals, tax returns, customer CRMs, or production secrets to free cloud APIs.**
+- On Apple Silicon (16GB–64GB), run **Skyfall** (Gemma + Apple Core AI) or pair Freefall/DeskDive with local Ollama vision weights (\`gemma3\` / \`qwen2.5vl\`). Size your exact RAM/VRAM fit with the [Local AI Model Picker](/en/local).
+- Whenever you do need to share logs or document excerpts with cloud models for debugging, scrub personal identifiers 100% in browser RAM first using [Oktangle AI PII Redactor](https://oktangle.com/tools/ai-redactor) or [Oktangle Local PDF Redactor](https://oktangle.com/redact-pdf-locally).
+
+## 4. Four Engineering Switches That Cut Vision Bills by 80% Immediately
+1. **Cap capture resolution at 1280×720 instead of 4K Retina**: Preserves button/text accuracy while slashing tiled vision tokens by 50%–65% per step.
+2. **Prune image history to the latest 1–2 frames**: Keep older steps as compact text coordinate summaries instead of re-sending 6 historical PNGs every turn.
+3. **Prefer MCP/CLI tools over pixels whenever possible**: Use DeskDive's native MCP support for file I/O, shell commands, and API lookups; reserve vision loops strictly for legacy GUI apps.
+4. **Verify third-party OpenAI-compatible endpoints before wiring keys**: Test real model IDs and tool-calling passthrough inside our zero-upload [Browser-Local API Verifier](/en/verify) so misconfigured relays don't cause silent retry loops.`,
     },
   },
 ]

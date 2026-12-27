@@ -517,7 +517,11 @@ async function run() {
     assert(text.includes('content="noindex, follow"') && !text.includes('adsbygoogle.js'), `no ads or indexing on utility/unverified page: ${path}`)
   }
   res = await app.request('/en/token/openrouter-free-models', {}, env); text = await res.text()
-  assert(text.includes('OpenRouter free models: quotas and setup') && !text.includes('不限量调用'), 'English resource has translated content')
+  assert(text.includes('OpenRouter Free Models (2027)') && !text.includes('不限量调用'), 'English resource has translated content')
+  res = await app.request('/en/guides/skydive-alternatives-free-vision-api-cost-2027', {}, env); text = await res.text()
+  assert(res.status === 200 && text.includes('Freefall, OpenSky, DeskDive'), 'new Skydive alternatives EN guide renders 200')
+  res = await app.request('/guides/skydive-alternatives-free-vision-api-cost-2027', {}, env); text = await res.text()
+  assert(res.status === 200 && text.includes('Freefall / OpenSky / DeskDive / Skyfall'), 'new Skydive alternatives ZH guide renders 200')
   res = await app.request('/token/openrouter-free-models', {}, env); text = await res.text()
   assert((text.match(/property="og:type"/g)||[]).length === 1 && !text.includes('FAQPage'), 'resource has one OG type and no fabricated FAQ schema')
   res = await app.request('/ads.txt', {}, env)

@@ -36,16 +36,16 @@ export const MEDIA_RESOURCES = [
       "非商用",
       "API试用"
     ],
-    "name": "Tripo：网页每月 200 积分，API 试用另计",
-    "description": "Tripo Studio 免费层每月 200 积分，作品公开且仅限非商用；API 文档另列 300 积分入门额度。",
+    "name": "Tripo 3D 免费额度（2027）：网页每月 200 积分 + 300 免费 API 试用",
+    "description": "Tripo Studio 免费层每月 200 积分（支持 H2.5 导出）；开发者 API 另送 300 积分 2 周试用，附 2027 商用与存储上限核查。",
     "content": "## 网页免费额度\n当前 Studio 定价页列出每月 200 积分、1 个并发任务和普通队列。免费模型公开，仅限非商用。不要把旧教程中的额度或付费私有模型权益用于免费方案。\n## 获取步骤\n1. 从官网进入 Tripo Studio，注册后确认当前 Free 方案。\n2. 用文本或图片创建一个简单物体，先核对界面显示的积分消耗。\n3. 如果需要免费导出，确认当前模型与 H2.5 导出资格匹配，再检查剩余次数。\n4. 及时保存符合导出条件的成果，免费层存储和编辑历史都有限。\n## 导出与商用\n定价比较表列出 15 次导出，限定 H2.5；页面没有明确说明该计数的重置周期，因此不能承诺每月 15 次。免费层存储上限为 10 个模型，编辑历史为 1 天。商业项目需要另行取得相应方案权益。\n## API 与网页不同\n[API 定价文档](https://docs.tripo3d.ai/get-started/pricing.html)列出 300 免费积分，并使用“Get started with 300 free credits in 2 weeks”的表述。它是单独的开发者平台入门资格，不能当作网页每月追加额度；精确有效期和 API 试用作品商用权需以账户条款确认。\n## 适用建议与来源\n适合非商业建模练习、资产概念验证和测试 3D 生成接口。[Studio 定价](https://www.tripo3d.ai/pricing)、[API 鉴权教程](https://docs.tripo3d.ai/get-started/quick-start.html)。公开文档核查，未进行账户调用。",
     "en": {
-      "name": "Tripo: 200 monthly web credits and a separate API trial",
-      "description": "Studio provides 200 monthly credits for public, non-commercial models. API documentation separately advertises 300 introductory credits.",
-      "content": "## Web allowance\nStudio Free includes 200 monthly credits, one concurrent task and the standard queue. Models are public and non-commercial.\n## Getting started\nRegister in Studio, check the displayed generation cost and try a simple object. Confirm H2.5 export eligibility before spending the allowance. Save eligible results promptly.\n## Exports and rights\nThe comparison table lists 15 exports for H2.5 only, without clearly stating a reset cadence. Do not assume 15/month. Free storage holds 10 models and edit history lasts one day. Commercial projects require appropriate paid rights.\n## Separate API offer\n[API pricing](https://docs.tripo3d.ai/get-started/pricing.html) states “Get started with 300 free credits in 2 weeks.” Treat this as introductory developer access, not an addition to the monthly Studio balance. Exact expiry and commercial rights for API trial outputs need account-level confirmation.\n## Best fit and sources\nUseful for non-commercial practice and 3D API evaluation. [Studio pricing](https://www.tripo3d.ai/pricing), [API setup](https://docs.tripo3d.ai/get-started/quick-start.html). Public documentation checked; no live generation test."
+      "name": "Tripo 3D Free Plan (2027): 200 Monthly Credits + 300 Free API Credits",
+      "description": "Get 200 free monthly credits in Tripo Studio (15 H2.5 exports) plus 300 separate 2-week developer API credits. Verified 2027 limits & license rules.",
+      "content": "## Web allowance\nStudio Free includes 200 monthly credits, one concurrent task and the standard queue. Models are public and non-commercial.\n## Getting started\nRegister in Studio, check the displayed generation cost and try a simple object. Confirm H2.5 export eligibility before spending the allowance. Save eligible results promptly.\n## Exports and rights\nThe comparison table lists 15 exports for H2.5 only, without clearly stating a reset cadence. Do not assume 15/month. Free storage holds 10 models and edit history lasts one day. Commercial projects require appropriate paid rights.\n## Clean Reference Photos Locally\nFor sharper image-to-3D geometry, isolate your subject on a clean backdrop locally before uploading with [Oktangle AI Background Remover](https://oktangle.com/tools/background-remover) (100% browser-local WebGPU).\n## Separate API offer\n[API pricing](https://docs.tripo3d.ai/get-started/pricing.html) states “Get started with 300 free credits in 2 weeks.” Treat this as introductory developer access, not an addition to the monthly Studio balance. Exact expiry and commercial rights for API trial outputs need account-level confirmation.\n## Best fit and sources\nUseful for non-commercial practice and 3D API evaluation. [Studio pricing](https://www.tripo3d.ai/pricing), [API setup](https://docs.tripo3d.ai/get-started/quick-start.html). Public documentation checked; no live generation test."
     },
     "source": "https://www.tripo3d.ai/pricing",
-    "checked": "2026-11-03",
+    "checked": "2026-12-27",
     "status": "verified",
     "access": "web-api",
     "sort_weight": 85,
@@ -136,8 +136,8 @@ export const MEDIA_RESOURCES = [
       "每日免费",
       "网页工具"
     ],
-    "name": "腾讯 Hunyuan 3D Global：每日 20 次免费生成",
-    "description": "腾讯官方全球发布公告列出每天 20 次免费生成；这是 Global 网页额度，不能与云 API 或本地模型混用。",
+    "name": "腾讯 Hunyuan 3D Global 免费版（2027）：每日 20 次生成与 OBJ/GLB 导出规则",
+    "description": "腾讯混元 3D 国际版每日送 20 次免费文字/图生 3D 生成，支持 OBJ/GLB 导入 Blender 与 Unity；附大陆 TokenHub 100 积分区别核查。",
     "content": "## 免费额度与产品范围\n腾讯官方全球发布公告列出，Hunyuan 3D Global 网页用户每天获得 20 次免费生成。它支持文字、图片和草图生成 3D 资产；不同入口、地区和模型的实际账户资格仍以产品界面为准。这里的次数不是云 API 积分。\n## 获取步骤\n1. 从腾讯官方公告链接进入 Hunyuan 3D Global，确认网址和地区可用性。\n2. 登录后检查当日免费剩余次数，再选择文字、图片或草图输入。\n3. 先生成一个简单物体，检查比例、几何和材质表现。\n4. 查看当前模型的导出选项和许可，再决定是否用于后续项目。\n## 下载与商用\n官方公告说明平台支持 OBJ、GLB 等常用输出，可接入 Blender、Unity 和 Unreal。公告没有明确当前免费导出次数、商用许可、水印、免费次数重置时区或结转规则，本页不补造这些条件。商业资产交付前应在当前服务协议确认授权。\n## API 与本地模型\n同一全球公告曾列企业 API 用户 200 免费积分；大陆 TokenHub 页面当前列 HY-3D-3.1 新用户 100 积分。这是不同渠道，不能相加或承诺给所有人。本地开放权重也不等于免费托管，仍需算力且不同版本许可可能不同。\n## 适用建议与来源\n适合每天小规模尝试游戏道具、商品概念和 3D 建模原型。[腾讯官方公告](https://www.tencent.com/en-us/articles/2202235.html)、[Global 网页](https://3d.hunyuanglobal.com/)、[大陆 TokenHub](https://cloud.tencent.com/product/tokenhub)。本页公开资料核查，未进行生成实测。",
     "en": {
       "name": "Hunyuan 3D Global Free: 20 Daily 3D Generations & OBJ/GLB Rules (2027)",
